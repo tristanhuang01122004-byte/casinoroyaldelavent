@@ -30,7 +30,7 @@ export const DAYS = {
   1:  { kind: 'gift', custom: 'welcome' },
   2:  { kind: 'case', size: 'petite',  table: 'd2' },
   3:  { kind: 'gift', custom: 'd3' },
-  4:  { kind: 'gift', table: 'd4' },
+  4:  { kind: 'gift', custom: 'd4' },
   5:  { kind: 'case', size: 'moyenne', table: 'd5' },
   6:  { kind: 'case', size: 'petite',  table: 'd6' },
   7:  { kind: 'gift', salary: 'd7s', table: 'd7', jackpot: true },

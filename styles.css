@@ -1036,3 +1036,75 @@ body.in-intro { overflow: hidden; }
 .qz-in.shake { animation: shake .35s; }
 .quiz-room .qz-ok { width: 100%; }
 .ep-back.ok .ep-right { color: #5a4520; font-weight: 600; }
+
+/* ═════════════ Jour 4 : le Fumoir ═════════════ */
+.fm-teaser { text-align: center; }
+.fm-cloud { position: relative; width: 120px; height: 70px; margin: 6px auto 10px; }
+.fm-cloud i { position: absolute; bottom: 0; border-radius: 50%; background: radial-gradient(circle, rgba(170, 90, 255, .9), rgba(120, 60, 220, 0) 70%); animation: fmFloat 3s ease-in-out infinite; }
+.fm-cloud i:nth-child(1) { left: 10px; width: 60px; height: 60px; }
+.fm-cloud i:nth-child(2) { left: 40px; width: 70px; height: 70px; background: radial-gradient(circle, rgba(255, 70, 130, .8), rgba(255, 60, 120, 0) 70%); animation-delay: .6s; }
+.fm-cloud i:nth-child(3) { left: 62px; width: 55px; height: 55px; animation-delay: 1.2s; }
+.fm-cloud.fade i { animation: fmFade 3s ease-out forwards; }
+@keyframes fmFloat { 50% { transform: translateY(-8px) scale(1.08); } }
+@keyframes fmFade { to { transform: translateY(-30px) scale(1.6); opacity: 0; } }
+
+.fumoir {
+  --heat: 0;
+  color: #f1e6ff; gap: 8px;
+  background:
+    radial-gradient(70% 45% at 50% 40%, rgba(150, 70, 255, calc(.18 + var(--heat) * .25)), transparent 70%),
+    radial-gradient(60% 40% at 50% 100%, rgba(255, 60, 120, calc(.08 + var(--heat) * .2)), transparent 70%),
+    #0b0616;
+}
+.fumoir .room-bar button { color: #e3c8ff; border-color: #5b3a8a; background: rgba(20, 8, 40, .6); }
+.fumoir .pot-pill { color: #cdb3ef; font-family: var(--sc); }
+.fumoir .pot-pill b { color: #fff; }
+.fm-title { text-align: center; font-family: var(--sc); font-weight: 900; font-size: 30px; color: #f1e6ff; letter-spacing: .06em; text-shadow: 0 0 12px #a855ff, 0 0 30px #7a2cff; animation: neon 3s ease-in-out infinite; }
+@keyframes neon { 46%, 54% { opacity: 1; } 50% { opacity: .55; } }
+.fm-stage { position: relative; height: clamp(170px, calc(100dvh - 520px), 300px); border-radius: 14px; border: 1px solid #3d2563; background: radial-gradient(circle at 50% 100%, rgba(255, 60, 120, .12), transparent 60%), rgba(8, 3, 18, .6); overflow: hidden; }
+.fm-smoke { position: absolute; inset: 0; width: 100%; height: 100%; }
+.fm-mult { position: absolute; inset: 0; display: grid; place-items: center; font-family: var(--sc); font-weight: 900; font-size: clamp(54px, 15vw, 76px); color: #fff; text-shadow: 0 0 20px rgba(190, 120, 255, .9); font-variant-numeric: tabular-nums; pointer-events: none; }
+.fm-sub { position: absolute; left: 0; right: 0; bottom: 10px; text-align: center; font-style: italic; font-size: 17px; color: #e3c8ff; }
+.fm-sub b { color: #fff; font-style: normal; font-family: var(--sc); }
+.fumoir.crashed .fm-mult { color: #ff4d7d; text-shadow: 0 0 24px rgba(255, 60, 120, .9); animation: crashPop .5s; }
+.fumoir.cashed .fm-mult { color: #b9ffcf; text-shadow: 0 0 24px rgba(120, 255, 170, .8); }
+@keyframes crashPop { 30% { transform: scale(1.25); } }
+.fm-panel { display: flex; flex-direction: column; gap: 8px; }
+.fm-bet { background: rgba(20, 8, 40, .7); border: 1px solid #5b3a8a; border-radius: 12px; padding: 10px; display: flex; flex-direction: column; gap: 8px; text-align: center; animation: btIn .4s ease; }
+.fm-h { font-family: var(--sc); font-weight: 800; font-size: 19px; color: #f1e6ff; }
+.fm-last { margin: 0; font-size: 15px; color: #cdb3ef; font-style: italic; }
+.fm-last b { color: #fff; font-style: normal; }
+.fumoir .chip-btn { background: #3a1460; border: 2px dashed #ff5c8a; width: 42px; height: 42px; }
+.fumoir .bet-val b { color: #fff; font-size: 30px; }
+.fumoir .bet-val small { color: #cdb3ef; }
+.fm-auto-h { font-family: var(--sc); font-weight: 700; font-size: 14px; color: #cdb3ef; }
+.fm-autos { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; }
+.fm-a { padding: 6px 0; border-radius: 8px; border: 1px solid #5b3a8a; background: transparent; color: #e3c8ff; font-family: var(--sc); font-weight: 800; font-size: 15px; }
+.fm-a.on { background: #a855ff; border-color: #e3c8ff; color: #fff; }
+.fm-odds { display: grid; grid-template-columns: repeat(5, 1fr); gap: 4px; font-size: 12px; color: #cdb3ef; }
+.fm-odds span { display: flex; flex-direction: column; }
+.fm-odds b { font-family: var(--sc); color: #fff; font-size: 14px; }
+.fumoir .lever { background: linear-gradient(180deg, #c06bff, #8b2cff); color: #fff; border-color: #2a0a4a; }
+.fumoir .lever small { color: #f1e6ff; }
+.fumoir .lever.ghost { background: transparent; color: #cdb3ef; border-color: #5b3a8a; }
+.fumoir .lever.cash { background: linear-gradient(180deg, #ff6f9b, #e0245e); animation: cashPulse 1s ease-in-out infinite !important; }
+@keyframes cashPulse { 50% { box-shadow: 0 0 24px rgba(255, 80, 140, .8); } }
+.fm-live { background: rgba(20, 8, 40, .7); border-color: #5b3a8a; }
+.fm-live .live-cap { color: #f1e6ff; }
+.fm-live .live-state { color: #cdb3ef; }
+.fm-live .live-big { color: #fff; }
+.fm-live .lr-bar i { background: #a855ff; }
+.fm-live .lr-gain { color: #ff8db0; }
+.fm-live .live-row.hit { background: #a855ff; color: #fff; animation: none; }
+.fm-live .live-row.hit .lr-gain, .fm-live .live-row.hit .lr-bar i { color: #fff; background: #fff; }
+.fm-wait { text-align: center; font-style: italic; color: #cdb3ef; padding: 14px 0; }
+.fumoir .wh { background: #1a0b30; border-color: #a855ff; color: #f1e6ff; }
+.fumoir .end-card { background: #120724; border-color: #a855ff; }
+.fumoir .end-total { color: #fff; text-shadow: 0 0 20px rgba(190, 120, 255, .8); }
+.fumoir .end-card li b { color: #ff8db0; }
+.fumoir .room-end { background: rgba(11, 6, 22, .85); }
+.fumoir .lever:not(.cash) { animation: none !important; }
+.fm-live .live-row.hit .lr-gain { background: none; color: #fff; }
+.fm-live .live-row.hit .lr-bar i { background: #fff; }
+.fumoir .end-cap { color: #e3c8ff; }
+.fumoir .end-sub { color: #cdb3ef; }
