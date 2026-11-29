@@ -1138,3 +1138,80 @@ body.in-intro { overflow: hidden; }
 .room-bal.flash-up { animation: chipHit .4s; border-color: #8ff0b4; }
 .room-bal.flash-down { animation: chipHit .4s; border-color: #ff6f88; }
 .room-bal b { color: #fff !important; }
+
+/* ═════════════ Jour 5 : le Salon privé (baccarat) ═════════════ */
+.bc-teaser { text-align: center; }
+.bc-mini { display: flex; justify-content: center; gap: 6px; margin: 4px 0 10px; }
+.bc-mini span { width: 46px; height: 64px; border-radius: 6px; background: #fff; border: 2px solid #1b2a4e; display: flex; flex-direction: column; align-items: center; justify-content: center; font-family: var(--sc); font-weight: 900; font-size: 22px; color: #111; line-height: 1; transform: rotate(-6deg); }
+.bc-mini span + span { transform: rotate(6deg); }
+.bc-mini span.red { color: #b3082c; }
+.bc-mini i { font-style: normal; font-size: 18px; }
+
+.salon {
+  color: #e8edf7; gap: 7px;
+  background:
+    radial-gradient(60% 35% at 50% 0%, rgba(255, 244, 214, .18), transparent 70%),
+    radial-gradient(90% 60% at 50% 55%, #17306a, transparent 75%),
+    #081226;
+}
+.salon .room-bar button { color: #dbe3f3; border-color: #4a5d86; background: rgba(8, 18, 38, .6); }
+.salon .pot-pill { color: #c9d3e6; font-family: var(--sc); }
+.salon .pot-pill b { color: #fff; }
+.sl-title { text-align: center; font-family: var(--sc); font-weight: 900; font-size: 28px; letter-spacing: .06em; color: #eef2fa; text-shadow: 0 0 16px rgba(201, 211, 230, .45); }
+.sl-title::before, .sl-title::after { content: ' ◆ '; font-size: 14px; color: #9fb0d4; vertical-align: 5px; }
+.salon .howto-btn { color: #c9d3e6; }
+.sl-table { position: relative; display: grid; grid-template-columns: 1fr auto 1fr; align-items: start; gap: 6px; padding: 10px 8px; border-radius: 60px 60px 16px 16px; background: radial-gradient(ellipse at 50% 30%, #1f4596, #102a63 70%); border: 3px solid #c9d3e6; box-shadow: inset 0 0 0 6px #102a63, inset 0 0 0 7px rgba(201, 211, 230, .4); min-height: clamp(150px, calc(100dvh - 560px), 210px); }
+.sl-hand { display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 6px 2px; border-radius: 12px; transition: background .4s, box-shadow .4s; }
+.sl-hand.bet { box-shadow: 0 0 0 2px rgba(255, 244, 214, .5); }
+.sl-hand.win { background: rgba(255, 244, 214, .16); box-shadow: 0 0 0 2px #fff4d6, 0 0 24px rgba(255, 244, 214, .5); }
+.sl-hand.lose { opacity: .55; }
+.sl-name { font-family: var(--sc); font-weight: 800; font-size: 16px; letter-spacing: .1em; color: #dbe3f3; }
+.sl-vs { align-self: center; font-style: italic; font-size: 14px; color: #9fb0d4; }
+.sl-cards { display: flex; justify-content: center; min-height: 76px; }
+.bcard { width: 46px; height: 66px; margin-left: -12px; perspective: 400px; animation: dealIn .45s cubic-bezier(.2, 1.2, .4, 1) both; }
+.bcard:first-child { margin-left: 0; }
+.bcard:nth-child(3) { margin-top: 10px; box-shadow: none; }
+.sl-cards .bcard { width: 42px; height: 60px; margin-left: -10px; }
+.sl-cards .bcard:first-child { margin-left: 0; }
+@keyframes dealIn { from { transform: translate(60px, -120px) rotate(-30deg); opacity: 0; } }
+.bc-in { position: relative; width: 100%; height: 100%; transform-style: preserve-3d; transition: transform .55s ease; }
+.bcard.up .bc-in { transform: rotateY(180deg); }
+.bc-back, .bc-front { position: absolute; inset: 0; border-radius: 6px; -webkit-backface-visibility: hidden; backface-visibility: hidden; }
+.bc-back { background: repeating-linear-gradient(45deg, #c9d3e6 0 3px, #8ea0c8 3px 6px); border: 2px solid #fff; box-shadow: 0 3px 8px rgba(0, 0, 0, .5); }
+.bc-front { transform: rotateY(180deg); background: #fff; border: 1px solid #c9d3e6; color: #111; display: flex; flex-direction: column; align-items: center; justify-content: center; line-height: 1; box-shadow: 0 3px 8px rgba(0, 0, 0, .5); }
+.bc-front.red { color: #b3082c; }
+.bc-r { font-family: var(--sc); font-weight: 900; font-size: 20px; }
+.bc-s { font-size: 18px; }
+.bc-v { font-size: 10px; color: #556; margin-top: 2px; }
+.sl-tot { min-height: 30px; font-family: var(--sc); color: #fff; opacity: 0; transition: opacity .3s; }
+.sl-tot.show { opacity: 1; }
+.sl-tot b { font-size: 26px; display: inline-block; min-width: 36px; text-align: center; border-radius: 50%; background: #081226; border: 2px solid #c9d3e6; }
+.sl-tot small { font-size: 13px; color: #9fb0d4; }
+.sl-tot.final b { background: #fff4d6; color: #081226; animation: chipHit .4s; }
+.sl-msg { text-align: center; min-height: 26px; font-size: 18px; font-style: italic; color: #dbe3f3; }
+.sl-msg b { font-style: normal; font-family: var(--sc); color: #fff; }
+.sl-panel { display: flex; flex-direction: column; gap: 8px; }
+.sl-bet { display: flex; flex-direction: column; gap: 8px; background: rgba(8, 18, 38, .75); border: 1px solid #4a5d86; border-radius: 12px; padding: 10px; animation: btIn .4s ease; }
+.salon .chip-btn { background: #102a63; border: 2px dashed #c9d3e6; width: 42px; height: 42px; }
+.salon .bet-val b { color: #fff; font-size: 30px; }
+.salon .bet-val small { color: #9fb0d4; }
+.sl-sides { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+.sl-side { display: flex; flex-direction: column; align-items: center; gap: 1px; padding: 8px 2px; border-radius: 10px; border: 1px solid #4a5d86; background: transparent; color: #dbe3f3; }
+.sl-side b { font-family: var(--sc); font-size: 17px; color: #fff; }
+.sl-side span { font-family: var(--sc); font-weight: 700; font-size: 13px; color: #c9d3e6; }
+.sl-side small { font-size: 12px; color: #9fb0d4; }
+.sl-side.on { background: #eef2fa; border-color: #fff; }
+.sl-side.on b, .sl-side.on span { color: #081226; }
+.sl-side.on small { color: #4a5d86; }
+.sl-note { margin: 0; text-align: center; font-size: 15px; color: #c9d3e6; }
+.sl-note b { color: #fff; }
+.sl-yourbet { text-align: center; padding: 10px; border: 1px dashed #4a5d86; border-radius: 10px; color: #c9d3e6; }
+.sl-yourbet b { color: #fff; font-family: var(--sc); }
+.salon .lever { background: linear-gradient(180deg, #f3f6fc, #c9d3e6); color: #081226; border-color: #2a3a5e; animation: none !important; }
+.salon .lever.ghost { background: transparent; color: #c9d3e6; border-color: #4a5d86; }
+.salon .wh { background: #0d1a38; border-color: #c9d3e6; color: #eef2fa; }
+.salon .room-end { background: rgba(8, 18, 38, .88); }
+.salon .end-card { background: #0d1a38; border-color: #c9d3e6; }
+.salon .end-total { color: #fff; text-shadow: 0 0 20px rgba(201, 211, 230, .6); }
+.salon .end-cap, .salon .end-sub { color: #c9d3e6; }
+.salon .end-card li b { color: #fff4d6; }
