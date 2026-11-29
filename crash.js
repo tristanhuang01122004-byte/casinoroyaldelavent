@@ -5,6 +5,21 @@ import { rain } from './app.js';
 import { VIBES } from './vibes.js';
 import { sound, tone, unlockAudio, setSound, music } from './audio.js';
 import { sparks, sfx } from './slot.js';
+import { showHowTo } from './howto.js';
+
+const RULES = {
+  title: '« La Fumée »',
+  steps: [
+    'Tu choisis combien de jetons tu mises.',
+    'Tu lances la fumée. Un chiffre se met à monter : ×1, ×1,5, ×2, ×3… C\'est <b>par combien ta mise sera multipliée</b>.',
+    'Quand tu veux, tu appuies sur <b>« Encaisser »</b> : tu gagnes ta mise × le chiffre affiché à ce moment-là.',
+    'Mais à un moment <b>au hasard</b>, la fumée disparaît d\'un coup. Si tu n\'as pas encaissé avant, <b>tu perds ta mise</b>.',
+    'Plus tu attends, plus tu peux gagner gros… et plus tu risques que la fumée disparaisse avant.',
+    'Tu joues <b>3 parties</b>, avec une nouvelle mise à chaque fois. Le chiffre ne dépasse jamais ×10.',
+  ],
+  example: '<p>Tu mises <b>10 jetons</b>.</p><p>Tu encaisses à <b>×2</b> → tu reçois <b>20 jetons</b> (tes 10 + 10 de gain).</p><p>Si la fumée disparaît à ×1,8 avant que tu encaisses → tu perds tes 10 jetons.</p>',
+  extra: '<p><b>Encaissement automatique</b> (facultatif) : choisis un chiffre, par exemple ×2. Dès que la fumée l\'atteint, l\'appli encaisse toute seule pour toi.</p><p><b>Les pourcentages</b> : « ×2 → 49 % » veut dire que sur 100 parties, la fumée tient jusqu\'à ×2 environ 49 fois.</p>',
+};
 
 const ROUNDS = 3;
 const MAX = 10;          // multiplicateur maximum
@@ -41,7 +56,7 @@ export const d4 = {
             <div class="fm-cloud"><i></i><i></i><i></i></div>
             <p class="lead">${over ? `Bilan des 3 parties : <b>${d.net >= 0 ? '+' : ''}${d.net} jetons</b>.`
               : d.rounds.length ? `Partie ${Math.min(d.rounds.length + 1, ROUNDS)} sur ${ROUNDS} : le fumoir t'attend.`
-              : 'Un salon enfumé t\'attend. <b>3 parties</b>, une mise à chaque fois.'}</p>
+              : 'Un salon enfumé t\'attend. Tu mises, un chiffre monte… et tu dois encaisser avant que la fumée disparaisse. <b>3 parties.</b>'}</p>
             ${over ? '' : '<p class="muted">Facultatif : tu peux aussi passer ton tour.</p>'}
           </div>
           <button class="btn gold block go">${over ? 'Continuer' : d.rounds.length ? 'Retourner au fumoir' : 'Entrer dans le fumoir'}</button>
@@ -87,6 +102,7 @@ function openFumoir({ api, onClose }) {
       <button class="room-sound">${sound.on ? '♪ on' : '♪ off'}</button>
     </div>
     <div class="fm-title">Le Fumoir</div>
+    <button class="howto-btn">Règles du jeu</button>
     <div class="fm-stage">
       <canvas class="fm-smoke"></canvas>
       <div class="fm-mult">×1,00</div>
@@ -134,15 +150,16 @@ function openFumoir({ api, onClose }) {
     panel.innerHTML = `
       <div class="fm-bet">
         <div class="fm-h">Ta mise pour la partie ${roundNo()}</div>
-        ${last ? `<p class="fm-last">Partie précédente : la fumée s'est dissipée à <b>${fmtX(last.crash)}</b>${last.win ? ` · tu as encaissé à ${fmtX(last.out)}` : ''}.</p>` : `<p class="fm-last">Le multiplicateur monte tant que la fumée tient. Encaisse avant qu'elle se dissipe. Maximum ×${MAX}.</p>`}
+        ${last ? `<p class="fm-last">Partie précédente : la fumée s'est dissipée à <b>${fmtX(last.crash)}</b>${last.win ? ` · tu as encaissé à ${fmtX(last.out)}` : ''}.</p>` : `<p class="fm-last">Mise, lance la fumée, et appuie sur « Encaisser » avant qu'elle disparaisse. Ta mise est multipliée par le chiffre affiché.</p>`}
         ${max < 1 ? `<p class="fm-last">Pas assez de jetons pour miser.</p>${api.isTest() ? '<button class="lever test-add">+100 jetons (test)</button>' : ''}<button class="lever ghost stop">Arrêter là</button>` : `
         <div class="bet-row">
           <button class="chip-btn" data-v="-5">−5</button><button class="chip-btn" data-v="-1">−1</button>
           <div class="bet-val"><b>${d.pick}</b><small>mise · max ${max}</small></div>
           <button class="chip-btn" data-v="1">+1</button><button class="chip-btn" data-v="5">+5</button>
         </div>
-        <div class="fm-auto-h">Encaissement automatique</div>
+        <div class="fm-auto-h">Encaisser tout seul à… <small>(facultatif)</small></div>
         <div class="fm-autos">${AUTOS.map((a) => `<button class="fm-a ${a === d.auto ? 'on' : ''}" data-a="${a}">${a ? fmtX(a).replace(',00', '') : 'Non'}</button>`).join('')}</div>
+        <div class="fm-auto-h">Chances que la fumée tienne jusqu'à :</div>
         <div class="fm-odds">${MARKS.map((x) => `<span><b>${fmtX(x).replace(',00', '')}</b>${pct(survive(x))}</span>`).join('')}</div>
         <button class="lever go-fly">Lancer la fumée</button>`}
       </div>`;
@@ -175,7 +192,7 @@ function openFumoir({ api, onClose }) {
     room.classList.add('flying');
     panel.innerHTML = `
       <div class="live fm-live">
-        <div class="live-head"><div><div class="live-cap">La fumée tient jusqu'à…</div><div class="live-state">Mise ${bet}${r.auto ? ` · auto ${fmtX(r.auto)}` : ''}</div></div><div class="live-big fm-gain">${bet}</div></div>
+        <div class="live-head"><div><div class="live-cap">Gain si tu encaisses maintenant</div><div class="live-state">Mise ${bet}${r.auto ? ` · auto ${fmtX(r.auto)}` : ''}</div></div><div class="live-big fm-gain">${bet}</div></div>
         ${MARKS.map((x) => `<div class="live-row" data-x="${x}"><span class="lr-label">${fmtX(x).replace(',00', '')}</span><span class="lr-bar"><i></i></span><span class="lr-pct"></span><span class="lr-gain">${Math.floor(bet * x)}</span></div>`).join('')}
       </div>
       <button class="lever cash">Encaisser</button>`;
@@ -330,8 +347,12 @@ function openFumoir({ api, onClose }) {
     document.querySelector('#snd')?.classList.toggle('off', !sound.on);
   };
 
+  q('.howto-btn').onclick = () => { if (!playing) showHowTo(room, RULES); };
   if (d.rounds.length >= ROUNDS && d.rounds.every((r) => r.done)) { header(); betScreenless(); showEnd(); }
-  else betScreen();
+  else {
+    betScreen();
+    if (!d.rulesSeen) showHowTo(room, { ...RULES, button: 'J\'ai compris, je joue' }, () => { d.rulesSeen = true; api.save(); });
+  }
   function betScreenless() { panel.innerHTML = ''; smoke.idle(); }
 }
 

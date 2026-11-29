@@ -1108,3 +1108,20 @@ body.in-intro { overflow: hidden; }
 .fm-live .live-row.hit .lr-bar i { background: #fff; }
 .fumoir .end-cap { color: #e3c8ff; }
 .fumoir .end-sub { color: #cdb3ef; }
+
+/* Fiche « Comment jouer » (toutes les salles) */
+.howto-btn { align-self: center; background: none; border: 1px solid currentColor; border-radius: 999px; padding: 3px 14px; font-family: var(--sc); font-weight: 700; font-size: 14px; color: inherit; opacity: .85; }
+.howto-ov { position: fixed; inset: 0; z-index: 8; max-width: none !important; display: grid; place-items: center; padding: 14px; background: rgba(5, 3, 10, .88); overflow-y: auto; animation: fade .3s; }
+.howto-card { width: 100%; max-width: 420px; max-height: 92dvh; overflow-y: auto; background: #fff; color: #1c0d0b; border-radius: 14px; padding: 16px 16px 14px; border: 3px solid #a3062a; }
+.howto-cap { display: inline-block; background: #a3062a; color: #fff; font-family: var(--sc); font-weight: 700; font-size: 13px; padding: 1px 10px; border-radius: 999px; }
+.howto-card h3 { font-size: 26px; color: #a3062a; margin: 6px 0 8px; }
+.howto-steps { margin: 0 0 10px; padding-left: 0; list-style: none; counter-reset: h; display: flex; flex-direction: column; gap: 8px; }
+.howto-steps li { counter-increment: h; position: relative; padding-left: 38px; font-size: 17px; line-height: 1.35; }
+.howto-steps li::before { content: counter(h); position: absolute; left: 0; top: 0; width: 28px; height: 28px; border-radius: 50%; display: grid; place-items: center; background: #a3062a; color: #fff; font-family: var(--sc); font-weight: 900; font-size: 15px; }
+.howto-steps b, .howto-ex b, .howto-extra b { color: #a3062a; }
+.howto-ex { background: #f6eee6; border-left: 4px solid #a3062a; border-radius: 6px; padding: 8px 12px; font-size: 16px; margin-bottom: 10px; }
+.howto-ex > b { display: block; font-family: var(--sc); margin-bottom: 2px; }
+.howto-ex p, .howto-extra p { margin: 0 0 4px; }
+.howto-extra { font-size: 15px; color: #4a3a35; margin-bottom: 10px; }
+.howto-card .lever { width: 100%; background: #a3062a !important; color: #fff !important; border-color: #6b0019 !important; animation: none !important; font-size: 20px; }
+.fm-auto-h small { font-family: var(--serif); font-weight: 400; font-style: italic; }
