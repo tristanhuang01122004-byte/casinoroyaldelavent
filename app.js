@@ -3,7 +3,7 @@ import { GAMES } from './games.js';
 import { say } from './vibes.js';
 import { startFx, burst } from './fx.js';
 import { ornament, laurel } from './ornaments.js';
-import { sound, unlockAudio, setSound, music, preloadMusic } from './audio.js';
+import { sound, unlockAudio, setSound, music, preloadMusic, tone } from './audio.js';
 import { openIntro, introOff, invitationHTML } from './intro.js';
 
 /* ───────────── Sauvegarde ───────────── */
@@ -123,6 +123,7 @@ export function modal({ title, body, actions }) {
 
 let shownBalance = null;
 export function refreshBalance(animate = true) {
+  if (performance.now() < holdBalance) return;
   const el = $('#hdr-bal');
   if (!el) return;
   const from = shownBalance ?? S.balance;
@@ -144,6 +145,8 @@ export function refreshBalance(animate = true) {
 
 /* ───────────── En-tête + mode croupière ───────────── */
 let taps = [];
+// Pendant que des jetons volent vers le solde, on garde l'ancien chiffre affiché.
+const headerBal = () => (performance.now() < holdBalance && shownBalance != null ? shownBalance : S.balance);
 function renderHeader() {
   const hdr = $('#hdr');
   hdr.innerHTML = `
@@ -158,11 +161,11 @@ function renderHeader() {
       <button class="snd ${sound.on ? '' : 'off'}" id="snd" aria-label="Musique">♪</button>
       <a class="bal-pill" href="#/releve" aria-label="Solde et relevé">
         <span class="chip-ico" aria-hidden="true"></span>
-        <span id="hdr-bal">${S.balance.toLocaleString('fr-FR')}</span>
+        <span id="hdr-bal">${headerBal().toLocaleString('fr-FR')}</span>
       </a>
       </div>
     </div>`;
-  shownBalance = S.balance;
+  shownBalance = headerBal();
   $('#logo').onclick = onLogoTap;
   $('#snd').onclick = () => { setSound(!sound.on); $('#snd').classList.toggle('off', !sound.on); if (sound.on) music.play(document.body.classList.contains('in-room') ? 'room' : 'lounge'); };
   $('#t-menu')?.addEventListener('click', adminMenu);
@@ -608,20 +611,43 @@ export const RULES = [
 ];
 
 /* ───────────── Pluie de jetons ───────────── */
+// Jetons qui glissent en courbe jusqu'au solde (en haut), puis le compteur monte.
+let holdBalance = 0;
 export function rain(anchor, count = 14) {
-  const r = anchor.getBoundingClientRect();
-  burst(r.left + r.width / 2, r.top + r.height / 2, Math.min(24, count), true);
-  for (let i = 0; i < count; i++) {
+  const from = anchor.getBoundingClientRect();
+  const pill = document.querySelector('.bal-pill .chip-ico') || document.querySelector('.bal-pill');
+  if (!pill) return;
+  const to = pill.getBoundingClientRect();
+  const n = Math.max(6, Math.min(16, count));
+  const tx = to.left + to.width / 2, ty = to.top + to.height / 2;
+  const STAGGER = 55, DUR = 900;
+  holdBalance = performance.now() + DUR + STAGGER * 2;
+  for (let i = 0; i < n; i++) {
     const c = document.createElement('span');
     c.className = 'fly-chip';
-    c.style.left = `${r.left + r.width / 2 + (rand() - 0.5) * r.width * 0.8}px`;
-    c.style.top = `${r.top + r.height / 2}px`;
-    c.style.setProperty('--dx', `${(rand() - 0.5) * 160}px`);
-    c.style.setProperty('--dy', `${-120 - rand() * 160}px`);
-    c.style.animationDelay = `${i * 30}ms`;
     document.body.append(c);
-    setTimeout(() => c.remove(), 1400 + i * 30);
+    const sx = from.left + from.width / 2 + (rand() - 0.5) * Math.min(160, from.width * 0.7);
+    const sy = from.top + from.height / 2 + (rand() - 0.5) * 20;
+    // Point de contrôle : la courbe s'élève puis file vers le solde.
+    const cx = sx + (tx - sx) * 0.25 + (rand() - 0.5) * 80;
+    const cy = Math.min(sy, ty) - 60 - rand() * 80;
+    const frames = [];
+    for (let k = 0; k <= 16; k++) {
+      const t = k / 16, u = 1 - t;
+      const x = u * u * sx + 2 * u * t * cx + t * t * tx;
+      const y = u * u * sy + 2 * u * t * cy + t * t * ty;
+      const sc = t < 0.15 ? 0.4 + t * 4 : 1 - t * 0.45;
+      frames.push({ transform: `translate(${x - 12}px, ${y - 12}px) scale(${sc.toFixed(3)}) rotate(${(t * 540).toFixed(0)}deg)`, opacity: t < 0.08 ? t / 0.08 : t > 0.92 ? (1 - t) / 0.08 : 1 });
+    }
+    const anim = c.animate(frames, { duration: DUR, delay: i * STAGGER, easing: 'cubic-bezier(.45,.05,.35,1)', fill: 'both' });
+    anim.onfinish = () => {
+      c.remove();
+      const p = document.querySelector('.bal-pill');
+      if (p) { p.classList.remove('chip-hit'); void p.offsetWidth; p.classList.add('chip-hit'); }
+      if (i % 3 === 0) tone?.(1300 + i * 40, 0.05, { type: 'triangle', vol: 0.05 });
+    };
   }
+  setTimeout(() => refreshBalance(), DUR + STAGGER * 2);
 }
 
 /* ───────────── Démarrage ───────────── */

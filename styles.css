@@ -1125,3 +1125,8 @@ body.in-intro { overflow: hidden; }
 .howto-extra { font-size: 15px; color: #4a3a35; margin-bottom: 10px; }
 .howto-card .lever { width: 100%; background: #a3062a !important; color: #fff !important; border-color: #6b0019 !important; animation: none !important; font-size: 20px; }
 .fm-auto-h small { font-family: var(--serif); font-weight: 400; font-style: italic; }
+
+/* Jetons qui glissent vers le solde */
+.fly-chip { position: fixed; left: 0; top: 0; z-index: 200; width: 24px; height: 24px; animation: none !important; pointer-events: none; will-change: transform, opacity; box-shadow: 0 2px 6px rgba(0, 0, 0, .35); }
+.bal-pill.chip-hit { animation: chipHit .25s ease-out; }
+@keyframes chipHit { 50% { transform: scale(1.12); } }

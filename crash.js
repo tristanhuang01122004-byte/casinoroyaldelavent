@@ -18,14 +18,13 @@ const RULES = {
     'Tu joues <b>3 parties</b>, avec une nouvelle mise à chaque fois. Le chiffre ne dépasse jamais ×10.',
   ],
   example: '<p>Tu mises <b>10 jetons</b>.</p><p>Tu encaisses à <b>×2</b> → tu reçois <b>20 jetons</b> (tes 10 + 10 de gain).</p><p>Si la fumée disparaît à ×1,8 avant que tu encaisses → tu perds tes 10 jetons.</p>',
-  extra: '<p><b>Encaissement automatique</b> (facultatif) : choisis un chiffre, par exemple ×2. Dès que la fumée l\'atteint, l\'appli encaisse toute seule pour toi.</p><p><b>Les pourcentages</b> : « ×2 → 49 % » veut dire que sur 100 parties, la fumée tient jusqu\'à ×2 environ 49 fois.</p>',
+  extra: '<p><b>Les pourcentages</b> : « ×2 → 49 % » veut dire que sur 100 parties, la fumée tient jusqu\'à ×2 environ 49 fois.</p>',
 };
 
 const ROUNDS = 3;
 const MAX = 10;          // multiplicateur maximum
 const EDGE = 0.97;       // P(la fumée tient jusqu'à x) = 0.97 / x
 const SPEED = 0.18;      // vitesse de montée : m(t) = e^(0.18 t) → ×2 vers 3,9 s, ×10 vers 12,8 s
-const AUTOS = [0, 1.5, 2, 3, 5];
 const MARKS = [1.5, 2, 3, 5, 10];
 
 const fmtX = (m) => `×${m.toFixed(2).replace('.', ',')}`;
@@ -36,8 +35,7 @@ const survive = (x, from = 1) => (x <= from ? 1 : Math.min(1, (from === 1 ? EDGE
 function settleLeft(r) {
   if (r.done) return;
   r.done = true;
-  if (r.auto && r.auto <= r.crash) { r.out = r.auto; r.win = Math.floor(r.bet * r.auto); }
-  else { r.out = 0; r.win = 0; }
+  r.out = 0; r.win = 0; // partie interrompue (rechargement) : mise perdue
 }
 
 export const d4 = {
@@ -145,7 +143,6 @@ function openFumoir({ api, onClose }) {
     subEl.textContent = '';
     const max = Math.floor(api.balance() * CONFIG.tableMaxShare);
     d.pick = Math.max(1, Math.min(max, d.pick || 5));
-    d.auto ??= 2;
     const last = d.rounds[d.rounds.length - 1];
     panel.innerHTML = `
       <div class="fm-bet">
@@ -157,14 +154,11 @@ function openFumoir({ api, onClose }) {
           <div class="bet-val"><b>${d.pick}</b><small>mise · max ${max}</small></div>
           <button class="chip-btn" data-v="1">+1</button><button class="chip-btn" data-v="5">+5</button>
         </div>
-        <div class="fm-auto-h">Encaisser tout seul à… <small>(facultatif)</small></div>
-        <div class="fm-autos">${AUTOS.map((a) => `<button class="fm-a ${a === d.auto ? 'on' : ''}" data-a="${a}">${a ? fmtX(a).replace(',00', '') : 'Non'}</button>`).join('')}</div>
         <div class="fm-auto-h">Chances que la fumée tienne jusqu'à :</div>
         <div class="fm-odds">${MARKS.map((x) => `<span><b>${fmtX(x).replace(',00', '')}</b>${pct(survive(x))}</span>`).join('')}</div>
         <button class="lever go-fly">Lancer la fumée</button>`}
       </div>`;
     panel.querySelectorAll('.chip-btn').forEach((b) => b.onclick = () => { d.pick = Math.min(max, Math.max(1, d.pick + +b.dataset.v)); tone(1200, 0.04, { vol: 0.05 }); betScreen(); });
-    panel.querySelectorAll('.fm-a').forEach((b) => b.onclick = () => { d.auto = +b.dataset.a; tone(900, 0.06, { vol: 0.05 }); betScreen(); });
     panel.querySelector('.test-add')?.addEventListener('click', () => { api.credit(100, 'Test : jetons ajoutés'); api.refresh(); betScreen(); });
     panel.querySelector('.stop')?.addEventListener('click', () => finishAll());
     panel.querySelector('.go-fly')?.addEventListener('click', () => { unlockAudio(); start(); });
@@ -180,7 +174,7 @@ function openFumoir({ api, onClose }) {
     let crash = Math.floor((EDGE / (1 - u)) * 100) / 100;
     if (crash < 1) crash = 1;
     if (crash > MAX) crash = MAX;
-    const r = { bet, auto: d.auto || 0, crash, done: false, win: 0, out: 0 };
+    const r = { bet, crash, done: false, win: 0, out: 0 };
     d.rounds.push(r);
     d.started = true;
     api.debit(bet, `Jour 4 : la fumée, partie ${d.rounds.length} : mise de ${bet}`, api.n);
@@ -192,7 +186,7 @@ function openFumoir({ api, onClose }) {
     room.classList.add('flying');
     panel.innerHTML = `
       <div class="live fm-live">
-        <div class="live-head"><div><div class="live-cap">Gain si tu encaisses maintenant</div><div class="live-state">Mise ${bet}${r.auto ? ` · auto ${fmtX(r.auto)}` : ''}</div></div><div class="live-big fm-gain">${bet}</div></div>
+        <div class="live-head"><div><div class="live-cap">Gain si tu encaisses maintenant</div><div class="live-state">Mise ${bet}</div></div><div class="live-big fm-gain">${bet}</div></div>
         ${MARKS.map((x) => `<div class="live-row" data-x="${x}"><span class="lr-label">${fmtX(x).replace(',00', '')}</span><span class="lr-bar"><i></i></span><span class="lr-pct"></span><span class="lr-gain">${Math.floor(bet * x)}</span></div>`).join('')}
       </div>
       <button class="lever cash">Encaisser</button>`;
@@ -209,7 +203,6 @@ function openFumoir({ api, onClose }) {
       const m = Math.min(MAX, Math.exp(SPEED * t));
       r.m = m;
       if (m >= r.crash) return burst(r);
-      if (r.auto && m >= r.auto) return cashOut(r.auto);
       multEl.textContent = fmtX(m);
       q('.fm-gain').textContent = Math.floor(bet * m);
       cashBtn.innerHTML = `Encaisser <small>${Math.floor(bet * m)} jetons</small>`;
@@ -322,7 +315,7 @@ function openFumoir({ api, onClose }) {
 
   function close(finished = false) {
     if (closed) return;
-    if (playing) { settleLeft(playing); if (playing.win) api.credit(playing.win, `Jour 4 : la fumée, encaissé automatiquement à ${fmtX(playing.out)}`, api.n); playing = null; recount(); api.save(); }
+    if (playing) { cashOut(); }  // sortir en pleine partie = encaisser au chiffre actuel
     closed = true;
     timers.forEach(clearTimeout);
     cancelAnimationFrame(raf);
