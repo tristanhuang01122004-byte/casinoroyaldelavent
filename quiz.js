@@ -3,8 +3,7 @@
 // 3. la révélation plein écran, 4. « Maintenant, ouvre ton cadeau n°3 ».
 import { CONFIG } from './config.js';
 import { rain } from './app.js';
-import { sound, tone, unlockAudio, setSound, music } from './audio.js';
-import { sparks, sfx } from './slot.js';
+import { sound, tone, unlockAudio, setSound, music, ac } from './audio.js';
 
 // Questions encodées (la 1re réponse de chaque liste est la bonne ; l'ordre est mélangé à l'affichage).
 const DATA = 'W3sicSI6ICJRdWFuZCBhIMOpdMOpIHByaXNlIGNldHRlIHBob3RvID8iLCAiYyI6IFsiRMOpYnV0IGp1aWxsZXQiLCAiRmluIGF2cmlsIiwgIk1pLXNlcHRlbWJyZSIsICJEw6lidXQgZMOpY2VtYnJlIl19LCB7InEiOiAiT8O5IMOpdGlvbnMtbm91cyA/IiwgImMiOiBbIkRhbnMgdW4gamFyZGluIMOgIFRha2FtYXRzdSIsICJEYW5zIHVuIHBhcmMgw6AgS3lvdG8iLCAiRGFucyB1biB0ZW1wbGUgw6AgTmFyYSIsICJEYW5zIHVuIGphcmRpbiDDoCBLYW5hemF3YSJdfSwgeyJxIjogIlF1aSBhIHByaXMgbGEgcGhvdG8gPyIsICJjIjogWyJEZXMgcGFwaXMtbWFtaWVzIGNoaW5vaXMiLCAiVW4gcmV0cmFpdMOpIGphcG9uYWlzIGR1IGNvaW4iLCAiVW4gY291cGxlIGRlIHRvdXJpc3RlcyBmcmFuw6dhaXMiLCAiUGVyc29ubmUgOiByZXRhcmRhdGV1ciBzdXIgdW4gcm9jaGVyIl19LCB7InEiOiAiUXUnZXN0LWNlIHF1ZSBDaGF0b24gdGllbnQgc3VyIHNlcyBnZW5vdXggPyIsICJjIjogWyJVbmUgdmVzdGUgYmxhbmNoZSBldCB1biBwYXJhcGx1aWUiLCAiVW4gc2FjIGRlIGdvw7t0ZXJzIiwgIlVuZSBjYXJ0ZSBkdSBqYXJkaW4iLCAiVW4gw6l2ZW50YWlsIGV0IHVuZSBib3V0ZWlsbGUgZCdlYXUiXX0sIHsicSI6ICJRdWVsIHBvcnRlLWNsw6kgZXN0IGFjY3JvY2jDqSDDoCBzb24gc2FjID8iLCAiYyI6IFsiVW4gTW9mdXNhbmQiLCAiVW4gUGlrYWNodSIsICJVbiBIZWxsbyBLaXR0eSIsICJVbiBLaXJieSJdfV0=';
@@ -26,11 +25,6 @@ export const BETS = [
   { need: 4, mult: 2, label: 'Au moins 4 / 5' },
   { need: 5, mult: 3, label: 'Les 5 / 5' },
 ];
-export const QUIZ_LINES = {
-  perfect: 'Sans faute. Tu mérites ton chaton',
-  good: 'Pas mal… bouzelouf validé',
-  bad: 'Wallah t\'étais où ce jour-là ?',
-};
 
 export function photoHTML(open, { sharp = false } = {}) {
   return `
@@ -175,7 +169,6 @@ function openReveal({ api, quiz, bet, res, onClose }) {
   room.className = 'room quiz-room';
   const b = bet && !bet.skipped ? BETS[bet.level] : null;
   room.innerHTML = `
-    <canvas class="room-sparks"></canvas>
     <div class="room-bar">
       <button class="room-quit">‹ Sortir</button>
       <div class="pot-pill">Score : <b class="qs">0</b> / 5</div>
@@ -191,10 +184,11 @@ function openReveal({ api, quiz, bet, res, onClose }) {
   document.body.append(room);
   document.body.classList.add('in-room');
   requestAnimationFrame(() => room.classList.add('open'));
-  music.intensity(0.6);
-  music.play('room');
+  // Ambiance mystère : pas de musique de jeu, une nappe grave et lente.
+  music.stop();
+  const drone = startDrone();
   const q = (s) => room.querySelector(s);
-  const fx = sparks(q('.room-sparks'));
+  const fx = { emit() {}, destroy() {} };
   let closed = false, good = 0;
   const timers = [];
   const later = (f, ms) => timers.push(setTimeout(f, ms));
@@ -213,32 +207,32 @@ function openReveal({ api, quiz, bet, res, onClose }) {
     const li = room.querySelector(`.rv-list li[data-i="${i}"]`);
     li.classList.add('cur');
     li.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
-    tone(180, 1, { type: 'sawtooth', vol: 0.06, slide: 3 });
+    tone(330, 0.9, { type: 'sine', vol: 0.05, slide: 1.02 });
     later(() => {
       const ok = quiz.answers[i] === 0;
       li.classList.remove('cur');
       li.classList.add(ok ? 'ok' : 'ko');
       li.querySelector('.rv-mark').textContent = ok ? '✓' : '✗';
       if (!ok) li.querySelector('.rv-a').insertAdjacentHTML('afterend', `<div class="rv-right">Bonne réponse : ${QUIZ[i].c[0]}</div>`);
-      if (ok) { good++; q('.qs').textContent = good; sfx.win(false); api.haptic([20, 30, 20]); const r = li.getBoundingClientRect(); fx.emit(r.right - 30, r.top + r.height / 2, 30, { speed: 6 }); }
-      else { sfx.lose(); api.haptic(50); }
+      if (ok) { good++; q('.qs').textContent = good; [1318, 1976].forEach((f, j) => tone(f, 1.6, { type: 'sine', vol: 0.07, delay: j * 0.12 })); api.haptic(15); }
+      else { tone(110, 1.2, { type: 'sine', vol: 0.18 }); api.haptic(30); }
       room.dataset.done = i + 1;
       need();
-    }, 1300);
+    }, 1900);
   };
-  QUIZ.forEach((_, i) => later(() => flipOne(i), 700 + i * 2300));
+  QUIZ.forEach((_, i) => later(() => flipOne(i), 1200 + i * 3200));
 
   later(() => {
     // Final : la photo complète et nette.
-    q('.rv-photo').innerHTML = photoHTML(shown(5), { sharp: true });
-    room.classList.add('flash'); later(() => room.classList.remove('flash'), 700);
-    const line = res.score === 5 ? QUIZ_LINES.perfect : res.score >= 3 ? QUIZ_LINES.good : QUIZ_LINES.bad;
-    q('.room-msg').innerHTML = `<b>${line}</b>`;
-    sfx.win(res.score >= 4);
-    for (let k = 0; k < (res.score >= 4 ? 6 : 2); k++) later(() => fx.emit(innerWidth * (0.2 + Math.random() * 0.6), innerHeight * 0.25, 70, { speed: 8 }), k * 250);
+    // Final : la photo se dévoile lentement, en entier et nette.
+    q('.rv-photo').innerHTML = photoHTML(shown(5));
+    q('.rv-photo .mphoto').classList.add('slow');
+    requestAnimationFrame(() => requestAnimationFrame(() => q('.rv-photo .mphoto').classList.add('sharp')));
+    room.classList.add('lit');
+    [523, 659, 784, 1046].forEach((f, j) => tone(f, 2.4, { type: 'sine', vol: 0.05, delay: j * 0.35 }));
     api.refresh();
-    later(showEnd, 2200);
-  }, 700 + 5 * 2300 + 300);
+    later(showEnd, 4200);
+  }, 1200 + 5 * 3200 + 600);
 
   function showEnd() {
     if (closed) return;
@@ -265,6 +259,7 @@ function openReveal({ api, quiz, bet, res, onClose }) {
     closed = true;
     timers.forEach(clearTimeout);
     removeEventListener('hashchange', close);
+    drone.stop();
     music.play('lounge');
     fx.destroy();
     room.classList.remove('open');
@@ -280,5 +275,30 @@ function openReveal({ api, quiz, bet, res, onClose }) {
     setSound(!sound.on);
     e.target.textContent = sound.on ? '♪ on' : '♪ off';
     document.querySelector('#snd')?.classList.toggle('off', !sound.on);
+  };
+}
+
+// Nappe grave et lente (deux notes qui respirent), pour l'ambiance mystère.
+function startDrone() {
+  if (!sound.on) return { stop() {} };
+  const c = ac(); if (!c) return { stop() {} };
+  const out = c.createGain();
+  out.gain.setValueAtTime(0.0001, c.currentTime);
+  out.gain.exponentialRampToValueAtTime(0.09, c.currentTime + 3);
+  const lp = c.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 600;
+  lp.connect(out); out.connect(c.destination);
+  const lfo = c.createOscillator(); const lg = c.createGain();
+  lfo.frequency.value = 0.12; lg.gain.value = 0.03; lfo.connect(lg).connect(out.gain); lfo.start();
+  const oscs = [55, 82.4, 110.3, 164.8].map((f, i) => {
+    const o = c.createOscillator(); o.type = i % 2 ? 'triangle' : 'sine'; o.frequency.value = f; o.detune.value = (i - 1.5) * 4;
+    const g = c.createGain(); g.gain.value = i < 2 ? 0.6 : 0.25; o.connect(g).connect(lp); o.start(); return o;
+  });
+  return {
+    stop() {
+      out.gain.cancelScheduledValues(c.currentTime);
+      out.gain.setValueAtTime(Math.max(out.gain.value, 0.0001), c.currentTime);
+      out.gain.exponentialRampToValueAtTime(0.0001, c.currentTime + 1.2);
+      setTimeout(() => { [...oscs, lfo].forEach((o) => { try { o.stop(); } catch {} }); out.disconnect(); }, 1500);
+    },
   };
 }
