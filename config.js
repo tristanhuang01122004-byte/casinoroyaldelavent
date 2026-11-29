@@ -29,7 +29,7 @@ export const CASE_SIZES = {
 export const DAYS = {
   1:  { kind: 'gift', custom: 'welcome' },
   2:  { kind: 'case', size: 'petite',  table: 'd2' },
-  3:  { kind: 'gift', salary: 'd3s', table: 'd3' },
+  3:  { kind: 'gift', custom: 'd3' },
   4:  { kind: 'gift', table: 'd4' },
   5:  { kind: 'case', size: 'moyenne', table: 'd5' },
   6:  { kind: 'case', size: 'petite',  table: 'd6' },

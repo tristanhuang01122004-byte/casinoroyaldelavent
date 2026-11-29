@@ -4,6 +4,7 @@ import { CONFIG } from './config.js';
 import { vipCardHTML, rain } from './app.js';
 import { say, SLOT_LINES, COIN_LINES } from './vibes.js';
 import { openCoinRoom, SIDES } from './coin.js';
+import { d3 } from './quiz.js';
 import { ornament } from './ornaments.js';
 import { openSlotRoom, SYMBOLS } from './slot.js';
 
@@ -167,5 +168,6 @@ const d2 = {
 export const GAMES = {
   welcome,
   d2,
+  d3,
 };
 
