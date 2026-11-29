@@ -129,19 +129,36 @@ export function refreshBalance(animate = true) {
   const from = shownBalance ?? S.balance;
   const to = S.balance;
   shownBalance = to;
-  if (!animate || from === to) { el.textContent = to.toLocaleString('fr-FR'); return; }
+  const fmt = (v) => v.toLocaleString('fr-FR');
+  const outs = () => [el, ...document.querySelectorAll('.room-bal b')];
+  if (!animate || from === to) { outs().forEach((o) => { o.textContent = fmt(to); }); return; }
   const t0 = performance.now(), dur = 700;
   const step = (t) => {
     const k = Math.min(1, (t - t0) / dur);
-    el.textContent = Math.round(from + (to - from) * (1 - Math.pow(1 - k, 3))).toLocaleString('fr-FR');
+    const v = fmt(Math.round(from + (to - from) * (1 - Math.pow(1 - k, 3))));
+    outs().forEach((o) => { o.textContent = v; });
     if (k < 1) requestAnimationFrame(step);
   };
   requestAnimationFrame(step);
-  const pill = el.closest('.bal-pill');
-  pill?.classList.remove('flash-up', 'flash-down');
-  void pill?.offsetWidth;
-  pill?.classList.add(to > from ? 'flash-up' : 'flash-down');
+  [el.closest('.bal-pill'), ...document.querySelectorAll('.room-bal')].forEach((pill) => {
+    if (!pill) return;
+    pill.classList.remove('flash-up', 'flash-down');
+    void pill.offsetWidth;
+    pill.classList.add(to > from ? 'flash-up' : 'flash-down');
+  });
 }
+
+// Dans toutes les salles (présentes et futures) : le solde toujours visible sous la barre du haut.
+new MutationObserver((muts) => {
+  muts.forEach((m) => m.addedNodes.forEach((node) => {
+    if (!(node instanceof HTMLElement) || !node.classList.contains('room') || node.querySelector('.room-bal')) return;
+    const bar = node.querySelector('.room-bar');
+    const div = document.createElement('div');
+    div.className = 'room-bal';
+    div.innerHTML = `<span class="chip-ico" aria-hidden="true"></span>Tes jetons : <b>${(shownBalance ?? S.balance).toLocaleString('fr-FR')}</b>`;
+    if (bar) bar.after(div); else node.prepend(div);
+  }));
+}).observe(document.body, { childList: true });
 
 /* ───────────── En-tête + mode croupière ───────────── */
 let taps = [];
