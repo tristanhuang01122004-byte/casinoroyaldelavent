@@ -933,3 +933,28 @@ body.in-intro { overflow: hidden; }
 .quiz-room .end-total { color: var(--gold-hi); text-shadow: none; }
 .quiz-room .end-cap, .quiz-room .end-sub { color: #cfc8db; }
 .quiz-room .lever { background: transparent; color: var(--gold-hi); border: 1px solid var(--gold); animation: none !important; }
+
+/* Jour 3 : tout le jeu dans la salle mystère */
+.mys-teaser { text-align: center; }
+.mys-door { width: 70px; height: 92px; margin: 4px auto 10px; border-radius: 40px 40px 4px 4px; display: grid; place-items: center; background: #0e0b13; border: 2px solid #c9b37a; color: #efe3c0; font-family: var(--sc); font-weight: 900; font-size: 34px; box-shadow: 0 0 24px rgba(201, 179, 122, .35); animation: candle 4s ease-in-out infinite; }
+.mys-photo .mphoto { max-width: min(48vw, calc(100dvh - 520px)); min-width: 120px; margin: 0 auto; border-width: 2px; }
+.mys-stage { display: flex; flex-direction: column; gap: 8px; }
+.quiz-room .qz { display: flex; flex-direction: column; gap: 8px; text-align: center; }
+.quiz-room .qz-q { color: #efe3c0; margin: 2px 0 2px; font-size: 21px; }
+.quiz-room .qz-c { background: rgba(255, 255, 255, .04); color: #efe3c0; border: 1px solid #5a4a2a; border-bottom-width: 1px; min-height: 46px; transition: background .3s, border-color .3s; }
+.quiz-room .qz-c:active { background: rgba(201, 179, 122, .15); }
+.quiz-room .qz-c.picked { background: rgba(201, 179, 122, .25); border-color: #efe3c0; color: #fff; }
+.mys-note { margin: 0; font-style: italic; font-size: 15px; color: #9d93a8; }
+.mys-note b { color: #efe3c0; }
+.quiz-room .bet-levels { gap: 6px; margin: 0; }
+.quiz-room .bl { background: rgba(255, 255, 255, .03); border: 1px solid #3a2f3f; color: #cfc8db; padding: 8px 12px; }
+.quiz-room .bl b { color: #efe3c0; }
+.quiz-room .bl span { color: #c9b37a; }
+.quiz-room .bl.on { background: rgba(201, 179, 122, .2); border-color: #efe3c0; }
+.quiz-room .bet-inline { justify-content: center; }
+.quiz-room .chip-btn { background: #1a1024; border: 1px dashed #c9b37a; color: #efe3c0; width: 40px; height: 40px; }
+.quiz-room .bet-inline .bet-val b { color: #efe3c0; font-size: 28px; }
+.quiz-room .bet-inline .bet-val small { color: #9d93a8; }
+.quiz-room .lever { min-height: 50px; font-size: 20px; }
+.quiz-room .lever.ghost { border-color: #3a2f3f; color: #9d93a8; background: transparent; }
+.quiz-room .pot-pill { font-family: var(--sc); }
