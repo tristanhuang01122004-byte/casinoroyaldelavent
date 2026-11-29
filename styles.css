@@ -1215,3 +1215,59 @@ body.in-intro { overflow: hidden; }
 .salon .end-total { color: #fff; text-shadow: 0 0 20px rgba(201, 211, 230, .6); }
 .salon .end-cap, .salon .end-sub { color: #c9d3e6; }
 .salon .end-card li b { color: #fff4d6; }
+
+/* ═════════════ Jour 6 : le Speakeasy (blackjack) ═════════════ */
+.speak {
+  --cu: #c8814a; --cu-hi: #f0b37e; --cu-dk: #6b3d1e;
+  color: #f3e3d0; gap: 7px;
+  background:
+    radial-gradient(50% 30% at 20% 0%, rgba(255, 190, 120, .22), transparent 70%),
+    radial-gradient(50% 30% at 80% 0%, rgba(255, 190, 120, .18), transparent 70%),
+    repeating-linear-gradient(90deg, transparent 0 28px, rgba(200, 129, 74, .07) 28px 29px),
+    #0d0907;
+}
+.speak .room-bar button { color: var(--cu-hi); border-color: var(--cu-dk); background: rgba(13, 9, 7, .7); }
+.speak .pot-pill { color: #d9b896; font-family: var(--sc); }
+.speak .pot-pill b { color: #fff; }
+.sk-title { text-align: center; font-family: var(--sc); font-weight: 900; font-size: 28px; letter-spacing: .12em; color: var(--cu-hi); text-shadow: 0 0 14px rgba(240, 179, 126, .45); }
+.sk-title::before, .sk-title::after { content: ''; display: inline-block; width: 26px; height: 10px; margin: 0 8px; vertical-align: 6px; border-top: 2px solid var(--cu); border-bottom: 2px solid var(--cu); }
+.speak .howto-btn { color: var(--cu-hi); }
+.sk-table { display: flex; flex-direction: column; gap: 4px; padding: 10px; border-radius: 14px; border: 2px solid var(--cu); background: radial-gradient(ellipse at 50% 50%, #1d3a2a, #0f2117 75%); box-shadow: inset 0 0 0 5px #0f2117, inset 0 0 0 6px rgba(200, 129, 74, .5); }
+.sk-hand { display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 4px; border-radius: 10px; transition: background .4s, box-shadow .4s; }
+.sk-hand.win { background: rgba(240, 179, 126, .15); box-shadow: 0 0 0 2px var(--cu-hi), 0 0 22px rgba(240, 179, 126, .45); }
+.sk-hand.lose { opacity: .55; }
+.sk-name { font-family: var(--sc); font-weight: 800; font-size: 15px; letter-spacing: .12em; color: var(--cu-hi); }
+.sk-cards { display: flex; justify-content: center; min-height: 64px; }
+.sk-cards .bcard { width: 42px; height: 60px; margin-left: -8px; }
+.sk-cards .bcard:first-child { margin-left: 0; }
+.speak .bc-back { background: repeating-linear-gradient(45deg, var(--cu) 0 3px, var(--cu-dk) 3px 6px); }
+.sk-tot { min-height: 26px; font-family: var(--sc); color: #fff; display: flex; align-items: baseline; gap: 6px; }
+.sk-tot b { font-size: 22px; min-width: 38px; text-align: center; border-radius: 999px; background: #0d0907; border: 2px solid var(--cu); padding: 0 6px; }
+.sk-tot small { font-family: var(--serif); font-style: italic; font-size: 13px; color: #d9b896; }
+.sk-tot.bust b { border-color: #ff6f6f; color: #ff9b9b; }
+.sk-line { text-align: center; font-size: 12.5px; font-style: italic; color: #d9b896; border-top: 1px dashed rgba(200, 129, 74, .5); border-bottom: 1px dashed rgba(200, 129, 74, .5); padding: 2px 0; }
+.sk-msg { text-align: center; min-height: 26px; font-size: 18px; font-style: italic; color: #f3e3d0; }
+.sk-msg b { font-style: normal; font-family: var(--sc); color: #fff; }
+.sk-panel { display: flex; flex-direction: column; gap: 8px; }
+.sk-bet { display: flex; flex-direction: column; gap: 8px; background: rgba(13, 9, 7, .8); border: 1px solid var(--cu-dk); border-radius: 12px; padding: 10px; animation: btIn .4s ease; }
+.speak .chip-btn { background: #2a1608; border: 2px dashed var(--cu-hi); width: 42px; height: 42px; }
+.speak .bet-val b { color: #fff; font-size: 30px; }
+.speak .bet-val small { color: #d9b896; }
+.sk-note { margin: 0; text-align: center; font-size: 15px; color: #d9b896; }
+.sk-note b { color: #fff; }
+.sk-yourbet { text-align: center; padding: 10px; border: 1px dashed var(--cu-dk); border-radius: 10px; color: #d9b896; }
+.sk-yourbet b { color: #fff; font-family: var(--sc); }
+.sk-risk { position: relative; display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 8px 12px; border-radius: 10px; background: rgba(13, 9, 7, .8); border: 1px solid var(--cu-dk); overflow: hidden; font-size: 15px; color: #d9b896; }
+.sk-risk i { position: absolute; left: 0; bottom: 0; height: 3px; width: var(--w); background: var(--cu-hi); }
+.sk-risk b { font-family: var(--sc); font-size: 24px; }
+.sk-risk b.lo { color: #8ff0b4; } .sk-risk b.mid { color: #f0d27e; } .sk-risk b.hi { color: #ff8a8a; }
+.speak .lever { background: linear-gradient(180deg, var(--cu-hi), var(--cu)); color: #1a0d05; border-color: #3a1f0c; animation: none !important; }
+.speak .lever.stand { background: transparent; color: var(--cu-hi); border-color: var(--cu); }
+.speak .lever.ghost { background: transparent; color: #d9b896; border-color: var(--cu-dk); }
+.speak .wh { background: #1a0f08; border-color: var(--cu); color: #f3e3d0; }
+.speak .room-end { background: rgba(13, 9, 7, .88); }
+.speak .end-card { background: #170e08; border-color: var(--cu); }
+.speak .end-total { color: #fff; text-shadow: 0 0 20px rgba(240, 179, 126, .6); }
+.speak .end-cap, .speak .end-sub { color: #d9b896; }
+.speak .end-card li b { color: var(--cu-hi); }
+.sk-tot b { color: #fff; } .sk-tot.bust b { color: #ff9b9b; }
