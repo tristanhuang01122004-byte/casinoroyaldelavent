@@ -5,18 +5,48 @@ import { CONFIG } from './config.js';
 import { rain } from './app.js';
 import { sound, tone, unlockAudio, setSound, music, ac } from './audio.js';
 
-// Questions encodées (la 1re réponse de chaque liste est la bonne ; l'ordre est mélangé à l'affichage).
-const DATA = 'W3sicSI6ICJRdWFuZCBhIMOpdMOpIHByaXNlIGNldHRlIHBob3RvID8iLCAiYyI6IFsiRMOpYnV0IGp1aWxsZXQiLCAiRmluIGF2cmlsIiwgIk1pLXNlcHRlbWJyZSIsICJEw6lidXQgZMOpY2VtYnJlIl19LCB7InEiOiAiT8O5IMOpdGlvbnMtbm91cyA/IiwgImMiOiBbIkRhbnMgdW4gamFyZGluIMOgIFRha2FtYXRzdSIsICJEYW5zIHVuIHBhcmMgw6AgS3lvdG8iLCAiRGFucyB1biB0ZW1wbGUgw6AgTmFyYSIsICJEYW5zIHVuIGphcmRpbiDDoCBLYW5hemF3YSJdfSwgeyJxIjogIlF1aSBhIHByaXMgbGEgcGhvdG8gPyIsICJjIjogWyJEZXMgcGFwaXMtbWFtaWVzIGNoaW5vaXMiLCAiVW4gcmV0cmFpdMOpIGphcG9uYWlzIGR1IGNvaW4iLCAiVW4gY291cGxlIGRlIHRvdXJpc3RlcyBmcmFuw6dhaXMiLCAiUGVyc29ubmUgOiByZXRhcmRhdGV1ciBzdXIgdW4gcm9jaGVyIl19LCB7InEiOiAiUXUnZXN0LWNlIHF1ZSBDaGF0b24gdGllbnQgc3VyIHNlcyBnZW5vdXggPyIsICJjIjogWyJVbmUgdmVzdGUgYmxhbmNoZSBldCB1biBwYXJhcGx1aWUiLCAiVW4gc2FjIGRlIGdvw7t0ZXJzIiwgIlVuZSBjYXJ0ZSBkdSBqYXJkaW4iLCAiVW4gw6l2ZW50YWlsIGV0IHVuZSBib3V0ZWlsbGUgZCdlYXUiXX0sIHsicSI6ICJRdWVsIHBvcnRlLWNsw6kgZXN0IGFjY3JvY2jDqSDDoCBzb24gc2FjID8iLCAiYyI6IFsiVW4gTW9mdXNhbmQiLCAiVW4gUGlrYWNodSIsICJVbiBIZWxsbyBLaXR0eSIsICJVbiBLaXJieSJdfV0='
+// Questions encodées (réponses libres, corrigées avec indulgence).
+const DATA = 'W3sicSI6ICJRdWFuZCBhIMOpdMOpIHByaXNlIGNldHRlIHBob3RvID8iLCAidHlwZSI6ICJkYXRlIiwgInJpZ2h0IjogIkxlIDUganVpbGxldCIsICJtIjogNywgImQiOiA1LCAidG9sIjogN30sIHsicSI6ICJRdWVsIHBvcnRlLWNsw6kgZXN0IGFjY3JvY2jDqSDDoCBtb24gc2FjID8iLCAidHlwZSI6ICJ0ZXh0IiwgInJpZ2h0IjogIlVuIE1vZnVzYW5kIiwgImtleXMiOiBbIm1vZnVzYW5kIiwgIm1vZnUiXX0sIHsicSI6ICJRdWkgYSBwcmlzIGxhIHBob3RvID8iLCAidHlwZSI6ICJ0ZXh0IiwgInJpZ2h0IjogIkRlcyBwYXBpcy1tYW1pZXMgY2hpbm9pcyIsICJrZXlzIjogWyJjaGlub2lzIiwgImNoaW5vaXNlIiwgInBhcGkiLCAicGFwaWUiLCAicGFweSIsICJwYXB5cyIsICJwYXBpcyIsICJtYW1pIiwgIm1hbWllIiwgIm1hbXkiLCAibWFtaWVzIiwgIm1hbWlzIiwgInZpZXV4IiwgInZpZWlsbGUiLCAidmllaWxsZXMiLCAiZ3JhbmRwZXJlIiwgImdyYW5kbWVyZSIsICJncmFuZHNwYXJlbnRzIiwgImdyYW5kcGFyZW50cyIsICJwZXJzb25uZXNhZ2VlcyIsICJhZ2VlcyJdfSwgeyJxIjogIk/DuSDDqXRpb25zLW5vdXMgPyIsICJ0eXBlIjogInRleHQiLCAicmlnaHQiOiAiQXUgamFyZGluIFJpdHN1cmluLCDDoCBUYWthbWF0c3UiLCAia2V5cyI6IFsidGFrYW1hdHN1IiwgInJpdHN1cmluIl19XQ==';
 ;
 const RAW = JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(DATA), (c) => c.charCodeAt(0))));
-// Tes 4 questions, dans un ordre mélangé : qui a pris la photo · quand · le porte-clé · où.
-const QUIZ = [2, 0, 4, 1].map((i) => RAW[i]);
+// Ordre : la date · le porte-clé · qui a pris la photo · où.
+const QUIZ = RAW;
+
+// Correction indulgente : minuscules, sans accents ni espaces ni tirets, petites fautes tolérées.
+const norm = (t) => String(t || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]/g, '');
+const words = (t) => String(t || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').split(/[^a-z0-9]+/).filter(Boolean);
+function lev(a, b) {
+  const m = a.length, n = b.length, dp = Array.from({ length: m + 1 }, (_, i) => [i, ...Array(n).fill(0)]);
+  for (let j = 1; j <= n; j++) dp[0][j] = j;
+  for (let i = 1; i <= m; i++) for (let j = 1; j <= n; j++) dp[i][j] = Math.min(dp[i - 1][j] + 1, dp[i][j - 1] + 1, dp[i - 1][j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1));
+  return dp[m][n];
+}
+function isRight(Q, ans) {
+  if (Q.type === 'date') {
+    const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(ans || '');
+    if (!m) return false;
+    const y = +m[1];
+    const diff = Math.abs(Date.UTC(y, +m[2] - 1, +m[3]) - Date.UTC(y, Q.m - 1, Q.d)) / 86400000;
+    return diff <= Q.tol;
+  }
+  const whole = norm(ans);
+  if (!whole) return false;
+  const pieces = [...words(ans), whole];
+  return Q.keys.some((k) => whole.includes(k) || pieces.some((w) => k.length >= 6 && w.length >= 5 && lev(w, k) <= (k.length >= 8 ? 2 : 1)));
+}
+const MOIS = ['janvier', 'février', 'mars', 'avril', 'mai', 'juin', 'juillet', 'août', 'septembre', 'octobre', 'novembre', 'décembre'];
+const shownAnswer = (Q, ans) => {
+  if (Q.type !== 'date') return esc(ans);
+  const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(ans || '');
+  return m ? `${+m[3]} ${MOIS[+m[2] - 1]} ${m[1]}` : esc(ans);
+};
+const esc = (t) => String(t).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const PHOTO = 'img/d3-photo.jpg';
 const PER_GOOD = 5; // salaire par bonne réponse
 
 // La photo est seulement floutée (pas de morceaux cachés) : très floue au départ,
 // un peu plus nette à chaque réponse, nette à la fin.
-const BLUR = [16, 12, 9, 6, 4]; // en px, selon le nombre de réponses données
+const BLUR = [5, 5, 5, 5, 5]; // léger flou, le même pour chaque question
 
 export const BETS = [
   { need: 2, mult: 1.5, label: 'Au moins 2 / 4' },
@@ -79,7 +109,6 @@ export const d3 = {
 /* ───────────── La salle mystère : questions → pari → révélation ───────────── */
 function openMystery({ api, onClose }) {
   const d = api.data;
-  d.order ||= QUIZ.map((q) => shuffle(q.c.length, api.randInt));
   d.answers ||= [];
   d.phase ||= 'quiz';
 
@@ -124,22 +153,30 @@ function openMystery({ api, onClose }) {
     setPhoto(k);
     const Q = QUIZ[k];
     stage.innerHTML = `
-      <div class="qz">
+      <form class="qz" autocomplete="off">
         <div class="qz-q">${Q.q}</div>
-        <div class="qz-choices">${d.order[k].map((ci) => `<button class="qz-c" data-c="${ci}">${Q.c[ci]}</button>`).join('')}</div>
+        ${Q.type === 'date'
+          ? '<input class="qz-in" type="date" required min="2020-01-01" max="2026-12-31">'
+          : '<input class="qz-in" type="text" required maxlength="60" placeholder="Ta réponse…" autocapitalize="sentences">'}
+        <button class="lever qz-ok" type="submit">Valider</button>
         <p class="mys-note">Les réponses resteront secrètes jusqu'à la fin. +${PER_GOOD} jetons par bonne réponse, sans risque.</p>
-      </div>`;
-    stage.querySelectorAll('.qz-c').forEach((b) => b.onclick = () => {
-      if (b.disabled) return;
-      stage.querySelectorAll('.qz-c').forEach((x) => { x.disabled = true; });
-      b.classList.add('picked');
-      d.answers.push(+b.dataset.c);
+      </form>`;
+    const form = stage.querySelector('form');
+    const input = form.querySelector('.qz-in');
+    if (Q.type !== 'date') setTimeout(() => input.focus(), 300);
+    form.onsubmit = (e) => {
+      e.preventDefault();
+      const v = input.value.trim();
+      if (!v) { input.classList.add('shake'); setTimeout(() => input.classList.remove('shake'), 400); return; }
+      form.querySelector('.qz-ok').disabled = true;
+      input.disabled = true;
+      d.answers.push(v);
       d.started = true;
       api.save();
       tone(660, 0.5, { type: 'sine', vol: 0.06 });
       api.haptic(12);
-      later(() => quiz(true), 600);
-    });
+      later(() => quiz(true), 500);
+    };
   }
 
   // 2. Le pari : un écran à part, « La table des paris »
@@ -189,7 +226,8 @@ function openMystery({ api, onClose }) {
 
   // Résultat calculé et payé avant l'animation.
   function settle() {
-    d.score = d.answers.filter((x) => x === 0).length;
+    d.ok = QUIZ.map((Q, i) => isRight(Q, d.answers[i]));
+    d.score = d.ok.filter(Boolean).length;
     d.salary = d.score * PER_GOOD;
     const b = d.bet ? BETS[d.level] : null;
     d.betWon = !!(b && d.score >= b.need);
@@ -213,7 +251,7 @@ function openMystery({ api, onClose }) {
     setPhoto(0, { sharp: instant });
     stage.innerHTML = `
       <div class="ep-score"><b class="qs">${instant ? d.score : 0}</b><span>/ 4</span></div>
-      <div class="ep-dots">${QUIZ.map((_, i) => `<i data-i="${i}" class="${instant ? (d.answers[i] === 0 ? 'ok' : 'ko') : ''}"></i>`).join('')}</div>
+      <div class="ep-dots">${QUIZ.map((_, i) => `<i data-i="${i}" class="${instant ? (d.ok[i] ? 'ok' : 'ko') : ''}"></i>`).join('')}</div>
       <div class="rv-bet">${b ? `Pari <b>${b.label}</b> · ${d.bet} → <b>${Math.floor(d.bet * b.mult)}</b><div class="rv-need"></div>` : 'Pas de pari. Juste ton salaire.'}</div>
       <div class="ep-card-zone"></div>`;
     if (instant) return showEnd();
@@ -229,12 +267,12 @@ function openMystery({ api, onClose }) {
     const zone = q('.ep-card-zone');
     const STEP = 4600;
     QUIZ.forEach((Q, i) => later(() => {
-      const ok = d.answers[i] === 0;
+      const ok = d.ok[i];
       zone.innerHTML = `
         <div class="ep-card">
           <div class="ep-inner">
-            <div class="ep-front"><div class="ep-num">Réponse ${i + 1}</div><div class="ep-q">${Q.q}</div><div class="ep-a">${Q.c[d.answers[i]]}</div><div class="ep-wait">…</div></div>
-            <div class="ep-back ${ok ? 'ok' : 'ko'}"><div class="ep-mark">${ok ? '✓' : '✗'}</div><div class="ep-a">${Q.c[d.answers[i]]}</div>${ok ? '<div class="ep-verdict">Juste</div>' : `<div class="ep-right">C'était : ${Q.c[0]}</div>`}</div>
+            <div class="ep-front"><div class="ep-num">Réponse ${i + 1}</div><div class="ep-q">${Q.q}</div><div class="ep-a">${shownAnswer(Q, d.answers[i])}</div><div class="ep-wait">…</div></div>
+            <div class="ep-back ${ok ? 'ok' : 'ko'}"><div class="ep-mark">${ok ? '✓' : '✗'}</div><div class="ep-a">${shownAnswer(Q, d.answers[i])}</div>${ok ? `<div class="ep-verdict">Juste</div>${Q.type === 'date' ? `<div class="ep-right">C'était le ${Q.right.replace(/^Le /, '')}</div>` : ''}` : `<div class="ep-right">C'était : ${Q.right}</div>`}</div>
           </div>
         </div>`;
       drumroll(2.2);
@@ -355,7 +393,7 @@ function startDrone() {
   const c = ac(); if (!c) return { stop() {} };
   const out = c.createGain();
   out.gain.setValueAtTime(0.0001, c.currentTime);
-  out.gain.exponentialRampToValueAtTime(0.09, c.currentTime + 3);
+  out.gain.exponentialRampToValueAtTime(0.09, c.currentTime + 0.6);
   const lp = c.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 600;
   lp.connect(out); out.connect(c.destination);
   const lfo = c.createOscillator(); const lg = c.createGain();

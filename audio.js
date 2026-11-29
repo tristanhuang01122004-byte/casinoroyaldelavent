@@ -84,6 +84,9 @@ function load(name) {
   return buffers[name];
 }
 
+// Précharge les deux musiques tout de suite : plus aucune attente au moment de jouer.
+export function preloadMusic() { Object.keys(FILES).forEach(load); }
+
 export const music = {
   want: null,   // morceau voulu
   cur: null,    // { name, gain, src }

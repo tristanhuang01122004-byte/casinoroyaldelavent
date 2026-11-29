@@ -3,7 +3,7 @@ import { GAMES } from './games.js';
 import { say } from './vibes.js';
 import { startFx, burst } from './fx.js';
 import { ornament, laurel } from './ornaments.js';
-import { sound, unlockAudio, setSound, music } from './audio.js';
+import { sound, unlockAudio, setSound, music, preloadMusic } from './audio.js';
 import { openIntro, introOff, invitationHTML } from './intro.js';
 
 /* ───────────── Sauvegarde ───────────── */
@@ -631,12 +631,16 @@ render();
 ['chaton', 'pique'].forEach((x) => { new Image().src = `img/coin-${x}.jpg`; });
 if (!introOff()) openIntro();
 
-// La musique démarre au premier appui (les navigateurs l'exigent).
-music.want = 'lounge';
-document.addEventListener('pointerdown', () => {
+// Musique : préchargée dès l'ouverture et lancée tout de suite.
+// Si le navigateur bloque le son avant un premier contact, elle part au tout premier toucher.
+preloadMusic();
+music.play('lounge');
+const kick = () => {
   unlockAudio();
   if (sound.on && !music.cur && !music.token) music.play(document.body.classList.contains('in-room') ? 'room' : 'lounge');
-}, true);
+};
+['pointerdown', 'touchstart', 'keydown'].forEach((ev) => document.addEventListener(ev, kick, { capture: true, passive: true }));
+document.addEventListener('visibilitychange', () => { if (!document.hidden) kick(); });
 
 if ('serviceWorker' in navigator && location.protocol !== 'file:') {
   const hadController = !!navigator.serviceWorker.controller;
