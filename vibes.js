@@ -9,7 +9,7 @@ export const VIBES = {
   beforeOpen: (d) => `On prépare tout. Le casino ouvre dans <b>${d} jour${d > 1 ? 's' : ''}</b>.`,
   advance: (a) => `La croupière a pitié de toi : <b>+${a} jetons</b> d'avance. Touche pour les prendre (1 fois par semaine).`,
   dayEnd: (name) => pick([`GG ${name}. À demain.`, `Journée validée. À demain, ${name}.`, `Tu peux aller dormir, ${name}. À demain.`]),
-  paid: (n) => pick([`W achat. Ouvre ton cadeau n°${n} !`, `Payé. Ouvre ton cadeau n°${n} !`]),
+  paid: (n) => `C'est payé : ouvre ton cadeau n°${n} !`,
   leaveTitle: 'Sûr ? Ça fait un peu L',
   leaveOk: 'Je la laisse (sigma)',
   slotIdle: 'Trois tours offerts par la maison.',
