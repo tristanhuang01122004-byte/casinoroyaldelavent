@@ -1373,3 +1373,6 @@ body.in-intro { overflow: hidden; }
 .kq-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
 .kq-nul { flex: none; padding: 3px 8px; border-radius: 4px; border: 1px solid #6a7280; background: linear-gradient(135deg, #cfd4dc, #f4f6f9 50%, #9aa2ae); color: #3a3f48; font-family: var(--sans, sans-serif); font-weight: 800; font-size: 8.5px; line-height: 1.15; letter-spacing: .03em; text-align: center; }
 .kq-nul.nope { animation: shake .4s; border-color: #ff3d6e; }
+.kq-wait { text-align: center; padding: 10px; border-radius: 12px; background: rgba(30, 6, 24, .85); border: 2px dashed #ffd23f; color: #ffd9f0; font-size: 17px; }
+.kq-wait b { display: block; font-family: var(--sc); font-size: 34px; color: #ffd23f; line-height: 1.1; }
+.kiosque .lever.done-btn { background: linear-gradient(180deg, #ffe08a, #ffb627); color: #2a0822; border-color: #6a2a00; }

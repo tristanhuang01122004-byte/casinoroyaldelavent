@@ -289,15 +289,30 @@ function openKiosque({ api, onClose }) {
       <button class="lever ghost all">Tout gratter</button>`;
     let finished = false;
     const zones = [...stage.querySelectorAll('.kq-area')];
-    const states = zones.map((z, i) => foil(z, kind, i === 0 ? 'GAGNANTS' : 'GRATTE ICI', () => {
-      if (i === 0) { zones[1].classList.remove('locked'); tone(1500, 0.1, { type: 'triangle', vol: 0.08 }); }
-      else finish();
+    // Il gratte jusqu'au bout : rien ne s'efface tout seul avant ~97 %.
+    const allBtn = () => stage.querySelector('.all');
+    const states = zones.map((z, i) => foil(z, kind, i === 0 ? 'GAGNANTS' : 'GRATTE ICI', (ratio) => {
+      if (i === 0 && ratio > 0.5 && zones[1].classList.contains('locked')) { zones[1].classList.remove('locked'); tone(1500, 0.1, { type: 'triangle', vol: 0.08 }); }
+      if (i === 1 && ratio > 0.6 && allBtn() && !allBtn().classList.contains('done-btn')) { allBtn().textContent = 'J\'ai fini de gratter'; allBtn().classList.add('done-btn'); }
+      if (i === 1 && ratio > 0.97) finish();
     }));
     function finish() {
       if (finished) return;
       finished = true;
       states.forEach((st) => st.clear());
-      stage.querySelector('.all')?.remove();
+      allBtn()?.remove();
+      // 5 secondes pour regarder ses numéros avant le verdict.
+      const wait = document.createElement('div');
+      wait.className = 'kq-wait';
+      stage.querySelector('.kq-ticket').after(wait);
+      let t = 5;
+      const tick = () => {
+        if (t > 0) { wait.innerHTML = `Compare tes numéros avec les numéros gagnants… <b>${t}</b>`; tone(900, 0.05, { vol: 0.04 }); t--; later(tick, 1000); }
+        else { wait.remove(); verdict(); }
+      };
+      tick();
+    }
+    function verdict() {
       const set = new Set(tk.wins);
       stage.querySelectorAll('.kq-w').forEach((w) => w.classList.add(tk.nums.some((x) => x.win && x.n === +w.textContent) ? 'hit' : 'idle'));
       stage.querySelectorAll('.kq-cell').forEach((c, i) => c.classList.add(set.has(tk.nums[i].n) ? 'hit' : 'miss'));
@@ -357,7 +372,7 @@ function openKiosque({ api, onClose }) {
       const img = ctx.getImageData(0, 0, cv.width, cv.height).data;
       let clear = 0, n = 0;
       for (let i = 3; i < img.length; i += 4 * 40) { n++; if (img[i] === 0) clear++; }
-      if (clear / n > 0.6) { clearIt(); onClear(); }
+      onClear(clear / n);
     }
     function clearIt() { done = true; cv.classList.add('gone'); }
     return { clear: () => { if (!done) clearIt(); } };
