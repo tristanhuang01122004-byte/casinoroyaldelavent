@@ -190,24 +190,74 @@ function openKiosque({ api, onClose }) {
     });
   }
 
-  // 2. Bonus jackpot
+  // 2. Bonus jackpot : la grande scène « Lucky Seven » (plein écran)
   function bonus() {
     step('Jour jackpot');
-    if (!d.bonus) { d.bonus = true; api.credit(JACKPOT, `Jour 7 : bonus jackpot`, api.n); api.save(); }
-    stage.innerHTML = `
-      <div class="kq-jack">
-        <div class="kq-jack-cap">Jour jackpot</div>
-        <div class="kq-jack-num">+${JACKPOT}</div>
-        <div class="kq-jack-sub">jetons offerts par la maison</div>
-        <button class="lever kq-next">Continuer</button>
-      </div>`;
-    sfx.win(true);
-    api.haptic([40, 60, 40, 60, 120]);
-    room.classList.add('flash'); later(() => room.classList.remove('flash'), 700);
-    const r = q('.kq-jack-num').getBoundingClientRect();
-    for (let k = 0; k < 5; k++) later(() => fx.emit(r.left + r.width / 2 + (Math.random() - 0.5) * 160, r.top + r.height / 2, 80, { speed: 9 }), k * 220);
-    later(() => api.refresh(), 600);
-    q('.kq-next').onclick = () => { d.phase = 'lux-offer'; api.save(); luxOffer(); };
+    if (!d.bonus) { d.bonus = true; api.credit(JACKPOT, `Jour 7 : bonus jackpot Lucky Seven`, api.n); api.save(); }
+    stage.innerHTML = '';
+    music.stop();
+    const sc = document.createElement('div');
+    sc.className = 'l7';
+    sc.innerHTML = `
+      <div class="l7-rays"></div>
+      <div class="l7-frame">${'<i></i>'.repeat(28)}</div>
+      <div class="l7-top">Le 7 décembre…</div>
+      <div class="l7-sevens"><span>7</span><span>7</span><span>7</span></div>
+      <div class="l7-title"><b>LUCKY</b><b>SEVEN</b></div>
+      <div class="l7-num">+<span>0</span></div>
+      <div class="l7-sub">jetons offerts par la maison</div>
+      <button class="lever l7-go">Continuer</button>`;
+    room.append(sc);
+    const cymbal = (bright = true) => {
+      tone(bright ? 70 : 50, 0.7, { type: 'sine', vol: 0.6, slide: 0.5 });
+      for (let k = 0; k < 6; k++) tone(3000 + Math.random() * 3000, 0.5, { type: 'square', vol: 0.02, delay: k * 0.01 });
+    };
+    const roll = (sec) => { const n = Math.floor(sec * 24); for (let k = 0; k < n; k++) tone(90 + k, 0.05, { type: 'triangle', vol: 0.05 + 0.22 * (k / n), delay: (k / n) ** 0.8 * sec }); };
+    const burstAt = (x, y, n = 110) => fx.emit(x, y, n, { speed: 10, g: 0.12, life: 80 });
+    const W = innerWidth, H = innerHeight;
+    // 1) Noir, roulement de tambour
+    later(() => { sc.classList.add('dark'); roll(2.2); api.haptic([10, 80, 10, 80, 10, 80, 10]); }, 100);
+    // 2) Trois « 7 » qui tombent un par un
+    [0, 1, 2].forEach((i) => later(() => {
+      sc.querySelectorAll('.l7-sevens span')[i].classList.add('in');
+      cymbal(); api.haptic(70);
+      room.classList.add('shake'); later(() => room.classList.remove('shake'), 400);
+      burstAt(W * (0.25 + i * 0.25), H * 0.36, 60);
+    }, 2400 + i * 900));
+    // 3) LUCKY SEVEN + éclair + feux d'artifice
+    later(() => {
+      sc.classList.add('lit');
+      room.classList.add('flash'); later(() => room.classList.remove('flash'), 900);
+      sfx.win(true);
+      api.haptic([60, 50, 60, 50, 200]);
+      for (let k = 0; k < 10; k++) later(() => burstAt(W * (0.1 + Math.random() * 0.8), H * (0.12 + Math.random() * 0.4)), k * 230);
+      let f = 0;
+      const fountain = setInterval(() => {
+        fx.emit(0, H, 12, { angle: -Math.PI / 3, spread: 0.5, speed: 15, g: 0.22, life: 75 });
+        fx.emit(W, H, 12, { angle: (-2 * Math.PI) / 3, spread: 0.5, speed: 15, g: 0.22, life: 75 });
+        if (++f > 45 || closed) clearInterval(fountain);
+      }, 60);
+    }, 2400 + 3 * 900 + 200);
+    // 4) Le compteur qui monte jusqu'à +50, pièces vers le solde
+    later(() => {
+      sc.classList.add('count');
+      const el = sc.querySelector('.l7-num span');
+      const t0 = performance.now();
+      const stepN = (t) => {
+        const k = Math.min(1, (t - t0) / 1800);
+        const v = Math.round(JACKPOT * (1 - Math.pow(1 - k, 3)));
+        if (el.textContent !== String(v)) { el.textContent = v; tone(700 + v * 14, 0.04, { type: 'triangle', vol: 0.06 }); }
+        if (k < 1) requestAnimationFrame(stepN);
+        else { cymbal(); api.haptic([40, 40, 120]); rain(sc.querySelector('.l7-num'), 16); later(() => sc.classList.add('done'), 900); }
+      };
+      requestAnimationFrame(stepN);
+    }, 2400 + 3 * 900 + 1500);
+    sc.querySelector('.l7-go').onclick = () => {
+      sc.classList.add('out');
+      music.play('room');
+      setTimeout(() => sc.remove(), 500);
+      d.phase = 'lux-offer'; api.save(); luxOffer();
+    };
   }
 
   // 3. Ticket Or (écran de mise à part)
