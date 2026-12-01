@@ -1271,3 +1271,80 @@ body.in-intro { overflow: hidden; }
 .speak .end-cap, .speak .end-sub { color: #d9b896; }
 .speak .end-card li b { color: var(--cu-hi); }
 .sk-tot b { color: #fff; } .sk-tot.bust b { color: #ff9b9b; }
+
+/* ═════════════ Jour 7 : le Kiosque (tickets à gratter) ═════════════ */
+.kq-teaser { text-align: center; }
+.kq-mini { display: flex; justify-content: center; gap: 4px; margin: 4px 0 10px; padding: 8px; background: linear-gradient(135deg, #ffd23f, #ff7a59); border-radius: 10px; width: max-content; margin-inline: auto; }
+.kq-mini span { width: 36px; height: 36px; border-radius: 6px; display: grid; place-items: center; background: linear-gradient(135deg, #cfd4dc, #f4f6f9, #9aa2ae); font-family: var(--sc); font-weight: 900; color: #555; }
+.kq-note { position: relative; padding: 16px 16px 12px; border-radius: 10px; background: #fff8e8; border: 2px dashed #a3062a; font-size: 18px; transform: rotate(-1deg); }
+.kq-note p { margin: 0 0 8px; }
+.kq-sign { text-align: right; font-style: italic; font-size: 22px; color: #a3062a; transform: rotate(-3deg); }
+.kq-real { display: flex; flex-direction: column; gap: 0; }
+.kq-eur { background: #fff; color: #1c0d0b; border: 2px solid #a3062a; }
+.kq-eur.shake { animation: shake .35s; }
+
+.kiosque {
+  color: #fff7e6; gap: 7px;
+  background:
+    radial-gradient(60% 40% at 50% 0%, rgba(255, 210, 63, .28), transparent 70%),
+    repeating-linear-gradient(90deg, #3a0b2e 0 34px, #2a0822 34px 68px);
+}
+.kiosque .room-bar button { color: #ffe08a; border-color: #8a3a6a; background: rgba(30, 6, 24, .7); }
+.kiosque .pot-pill { color: #ffd9f0; font-family: var(--sc); }
+.kq-title { text-align: center; font-family: var(--sc); font-weight: 900; font-size: 30px; color: #ffd23f; text-shadow: 0 3px 0 #a3062a, 0 0 18px rgba(255, 210, 63, .5); background: #1c0516; border: 3px solid #ffd23f; border-radius: 12px; padding: 0 8px; line-height: 1.2; }
+.kq-bulbs { display: flex; justify-content: space-between; padding: 3px 2px; }
+.kq-bulbs i { width: 8px; height: 8px; border-radius: 50%; background: #5d4512; animation: bulb 1s steps(1) infinite; }
+.kq-bulbs i:nth-child(odd) { animation-delay: .5s; }
+.kiosque .howto-btn { color: #ffe08a; }
+.kq-stage { display: flex; flex-direction: column; gap: 8px; }
+.kq-ticket { border-radius: 14px; padding: 10px; background: linear-gradient(135deg, #ff7a59, #ffd23f 55%, #ff5fa2); border: 3px solid #fff; box-shadow: 0 10px 30px rgba(0, 0, 0, .5); color: #2a0822; animation: tkIn .5s cubic-bezier(.2, 1.3, .4, 1); }
+.kq-ticket.gold { background: linear-gradient(135deg, #1c1408, #3a2a0c 50%, #1c1408); border-color: #e9c46a; color: #ffe8a3; }
+@keyframes tkIn { from { transform: translateY(40px) rotate(-4deg); opacity: 0; } }
+.kq-head { display: flex; flex-direction: column; align-items: center; margin-bottom: 8px; }
+.kq-head b { font-family: var(--sc); font-weight: 900; font-size: 22px; letter-spacing: .04em; }
+.kq-head small { font-style: italic; font-size: 14px; }
+.kq-area { position: relative; border-radius: 10px; overflow: hidden; touch-action: none; }
+.kq-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; padding: 6px; background: #fff7e6; }
+.kq-ticket.gold .kq-grid { background: #fff3d1; }
+.kq-cell { display: flex; flex-direction: column; align-items: center; justify-content: center; height: clamp(58px, calc((100dvh - 470px) / 2), 84px); border-radius: 8px; border: 2px dashed #e0b8c8; color: #2a0822; transition: transform .3s, background .3s, opacity .3s; }
+.kq-cell i { width: 18px; height: 18px; border-radius: 50%; background: radial-gradient(circle, #a3062a 0 32%, #fff 33% 40%, transparent 41%), repeating-conic-gradient(#fff 0 15deg, #a3062a 15deg 45deg); }
+.kq-cell b { font-family: var(--sc); font-weight: 900; font-size: 26px; line-height: 1; }
+.kq-cell small { font-size: 11px; }
+.kq-cell.hit { background: #ffd23f; border: 2px solid #a3062a; transform: scale(1.06); animation: chipHit .4s 3; }
+.kq-cell.miss { opacity: .45; }
+.kq-foil { position: absolute; inset: 0; width: 100%; height: 100%; touch-action: none; cursor: grab; transition: opacity .6s; }
+.kq-foil.gone { opacity: 0; pointer-events: none; }
+.kq-odds { display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px; padding: 8px; border-radius: 10px; background: rgba(30, 6, 24, .7); border: 1px solid #8a3a6a; }
+.kq-odds div { display: flex; flex-direction: column; align-items: center; font-size: 13px; color: #ffd9f0; }
+.kq-odds b { font-family: var(--sc); color: #fff; }
+.kq-odds small { font-size: 11px; color: #ffd23f; }
+.kq-odds.small { grid-template-columns: repeat(5, 1fr); }
+.kq-result { text-align: center; padding: 10px; border-radius: 12px; background: rgba(30, 6, 24, .85); border: 2px solid #ffd23f; animation: btIn .4s ease; }
+.kq-result p { margin: 0 0 8px; font-size: 18px; }
+.kq-result b { color: #ffd23f; font-family: var(--sc); }
+.kq-jack { text-align: center; padding: 18px 12px; border-radius: 16px; background: radial-gradient(circle, #5a1040, #1c0516 70%); border: 3px solid #ffd23f; animation: tkIn .5s cubic-bezier(.2, 1.3, .4, 1); }
+.kq-jack-cap { font-family: var(--sc); font-weight: 800; font-size: 20px; color: #ffd9f0; letter-spacing: .1em; }
+.kq-jack-num { font-family: var(--sc); font-weight: 900; font-size: 96px; line-height: 1; color: #ffd23f; text-shadow: 0 5px 0 #a3062a, 0 0 30px rgba(255, 210, 63, .7); animation: scoreBump .8s cubic-bezier(.2, 1.6, .4, 1); }
+.kq-jack-sub { font-style: italic; color: #ffd9f0; margin-bottom: 12px; }
+.kq-offer { display: flex; flex-direction: column; gap: 8px; padding: 12px; border-radius: 14px; background: rgba(30, 6, 24, .85); border: 2px solid #e9c46a; text-align: center; animation: btIn .4s ease; }
+.kq-gold-mini { align-self: center; padding: 4px 18px; border-radius: 8px; background: linear-gradient(135deg, #b8892a, #fff1b8, #b8892a); color: #1c1408; font-family: var(--sc); font-weight: 900; font-size: 20px; }
+.kq-txt { margin: 0; font-size: 17px; }
+.kq-txt b { color: #ffd23f; }
+.kq-prices { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+.kq-price { display: flex; flex-direction: column; align-items: center; padding: 8px 0; border-radius: 10px; border: 1px solid #8a3a6a; background: transparent; color: #ffd9f0; }
+.kq-price b { font-family: var(--sc); font-size: 26px; color: #fff; line-height: 1; }
+.kq-price.on { background: #ffd23f; border-color: #fff; }
+.kq-price.on b, .kq-price.on small { color: #2a0822; }
+.kq-price:disabled { opacity: .35; }
+.kq-note2 { margin: 0; font-size: 14px; font-style: italic; color: #ffd9f0; }
+.kiosque .lever { background: linear-gradient(180deg, #ffe08a, #ffb627); color: #2a0822; border-color: #6a2a00; animation: none !important; }
+.kiosque .lever.ghost { background: transparent; color: #ffd9f0; border-color: #8a3a6a; }
+.kiosque .room-end { background: rgba(30, 6, 24, .88); }
+.kiosque .end-card { background: #1c0516; border-color: #ffd23f; }
+.kiosque .end-total { color: #ffd23f; }
+.kiosque .end-cap, .kiosque .end-sub { color: #ffd9f0; }
+.kiosque .end-card li b { color: #ffd23f; }
+.kq-ticket.gold .kq-head b { color: #ffd23f; }
+.kq-ticket .kq-head b { color: #a3062a; }
+.kq-result .lever { width: 100%; }
+.kq-offer .kq-odds { grid-template-columns: repeat(5, 1fr); }

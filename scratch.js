@@ -1,0 +1,391 @@
+// Jour 7 (jackpot) : « Le Kiosque » — tickets à gratter.
+// 1. Ticket de la maison (salaire, gratuit) → 2. bonus jackpot +50 → 3. Ticket Or (facultatif, payant)
+// puis « ouvre ton cadeau n°7 » et « la banque double ta chance ».
+// Chaque ticket est tiré et payé AVANT d'être gratté : gratter ne fait que révéler.
+import { CONFIG } from './config.js';
+import { rain } from './app.js';
+import { sound, tone, unlockAudio, setSound, music } from './audio.js';
+import { sparks, sfx } from './slot.js';
+import { showHowTo } from './howto.js';
+
+const JACKPOT = 50;
+const EURO_RATE = 20;   // 1 € gagné sur le vrai ticket = 20 jetons (doublé)
+const REAL_CAP = 100;   // plafond du bonus « vrai ticket »
+
+// Ticket de la maison (gratuit) : gains en jetons.
+const HOUSE = [
+  { win: 30, p: 0.05 }, { win: 15, p: 0.12 }, { win: 10, p: 0.20 }, { win: 5, p: 0.28 }, { win: 0, p: 0.35 },
+];
+// Ticket Or : gains en multiples du prix.
+const LUX = [
+  { mult: 20, p: 0.01 }, { mult: 5, p: 0.05 }, { mult: 2, p: 0.15 }, { mult: 1, p: 0.20 }, { mult: 0, p: 0.59 },
+];
+const PRICES = [5, 10, 20];
+const pct = (p) => `${(p * 100).toLocaleString('fr-FR', { maximumFractionDigits: 1 })} %`;
+
+const RULES = {
+  title: 'Les tickets à gratter',
+  steps: [
+    'Gratte la zone argentée <b>avec ton doigt</b> pour découvrir les 6 cases.',
+    'Chaque case cache un montant de jetons.',
+    '<b>Si 3 cases montrent le même montant, tu gagnes ce montant.</b> Sinon, le ticket est perdant.',
+    'Le premier ticket, <b>le Ticket de la maison</b>, est offert : aucun risque.',
+    'Ensuite, si tu veux, tu peux acheter <b>un Ticket Or</b> (5, 10 ou 20 jetons) : plus cher, mais les gains sont plus gros.',
+    'Tout est décidé au moment où tu reçois le ticket : gratter ne fait que le révéler.',
+  ],
+  example: '<p>Tu grattes et tu trouves <b>10 · 10 · 10</b> parmi les 6 cases → tu gagnes <b>10 jetons</b>.</p><p>Ticket Or à 10 jetons avec trois fois <b>50</b> → tu reçois <b>50 jetons</b>.</p>',
+  extra: '<p><b>Les pourcentages</b> : « ×2 → 15 % » veut dire que sur 100 tickets, environ 15 rapportent le double de leur prix.</p><p>Bouton <b>« Tout gratter »</b> si tu es pressé.</p>',
+};
+
+function pick(rand, table) {
+  let u = rand();
+  for (const row of table) { if ((u -= row.p) < 0) return row; }
+  return table[table.length - 1];
+}
+// Construit 6 cases cohérentes avec le résultat (souvent des paires pour le frisson).
+function grid(winAmount, values, randInt) {
+  const others = values.filter((v) => v !== winAmount && v > 0);
+  const cells = [];
+  if (winAmount > 0) {
+    cells.push(winAmount, winAmount, winAmount);
+    const pool = [...others];
+    while (cells.length < 6) cells.push(pool.splice(randInt(pool.length), 1)[0] ?? others[randInt(others.length)]);
+  } else {
+    // Perdant : au plus 2 fois chaque montant (deux paires = presque !).
+    const pool = values.filter((v) => v > 0);
+    const a = pool[randInt(pool.length)];
+    let b = pool[randInt(pool.length)]; if (b === a) b = pool[(pool.indexOf(a) + 1) % pool.length];
+    cells.push(a, a, b, b);
+    const rest = pool.filter((v) => v !== a && v !== b);
+    while (cells.length < 6) cells.push(rest.length ? rest.splice(randInt(rest.length), 1)[0] : pool[randInt(pool.length)]);
+  }
+  for (let i = cells.length - 1; i > 0; i--) { const j = randInt(i + 1); [cells[i], cells[j]] = [cells[j], cells[i]]; }
+  return cells;
+}
+
+export const d7 = {
+  steps: () => [
+    {
+      id: 'kiosque',
+      title: 'Le salaire · Le Kiosque',
+      summary: (d) => `+${(d.house?.win || 0) + (d.bonus ? JACKPOT : 0) + ((d.lux?.ret || 0) - (d.lux?.price || 0))} jetons`,
+      render(el, api) {
+        const d = api.data;
+        const draw = () => {
+          const done = d.phase === 'done';
+          el.innerHTML = `
+            <div class="kq-teaser">
+              <div class="kq-mini"><span>?</span><span>?</span><span>?</span></div>
+              <p class="lead">${done ? 'Le kiosque est fermé pour aujourd\'hui.' : d.phase ? 'Le kiosque t\'attend toujours.' : 'Jour <b>jackpot</b> ! Un kiosque t\'attend, et la maison t\'offre quelque chose à gratter.'}</p>
+            </div>
+            <button class="btn gold block go">${done ? 'Continuer' : d.phase ? 'Retourner au kiosque' : 'Entrer au Kiosque'}</button>`;
+          el.querySelector('.go').onclick = () => {
+            if (done) return api.complete();
+            unlockAudio();
+            openKiosque({ api, onClose: (fin) => (fin ? api.complete() : draw()) });
+          };
+        };
+        draw();
+      },
+    },
+    {
+      id: 'open',
+      title: 'Le cadeau',
+      summary: () => 'Cadeau 7 ouvert',
+      render(el, api) {
+        el.innerHTML = `
+          <div class="kq-note">
+            <p>Fini de gratter des pixels.</p>
+            <p>Ton cadeau n°7, c'est <b>le vrai frisson</b> : du vrai argent à gagner, de la vraie adrénaline, et personne pour truquer quoi que ce soit.</p>
+            <p>Ouvre-le maintenant. Et gratte doucement… ou pas.</p>
+            <div class="kq-sign">— Croupichaton</div>
+          </div>
+          <button class="btn gold block">C'est ouvert</button>`;
+        el.querySelector('button').onclick = () => { rain(el.querySelector('.kq-note'), 18); api.complete(); };
+      },
+    },
+    {
+      id: 'real',
+      title: 'La banque double ta chance',
+      summary: (d) => (d.euros ? `+${d.tokens} jetons` : 'Perdant'),
+      render(el, api) {
+        const d = api.data;
+        el.innerHTML = `
+          <p class="lead">Ton vrai ticket est gagnant ? La banque te le convertit en jetons, <b>doublé</b> : 1 € gagné = <b>${EURO_RATE} jetons</b> (jusqu'à ${REAL_CAP} jetons).</p>
+          <p class="muted">Sur l'honneur : ta croupière te fait confiance.</p>
+          <div class="kq-real">
+            <input class="input kq-eur" type="number" inputmode="decimal" min="0" step="0.5" placeholder="Montant gagné en €">
+            <button class="btn gold block yes">Valider mon gain</button>
+            <button class="btn ghost block no">Mon ticket est perdant</button>
+          </div>`;
+        const inp = el.querySelector('.kq-eur');
+        el.querySelector('.yes').onclick = () => {
+          const eur = Math.max(0, parseFloat(String(inp.value).replace(',', '.')) || 0);
+          if (!eur) { inp.classList.add('shake'); setTimeout(() => inp.classList.remove('shake'), 400); return; }
+          const tokens = Math.min(REAL_CAP, Math.round(eur * EURO_RATE));
+          api.credit(tokens, `Jour 7 : vrai ticket gagnant (${eur.toLocaleString('fr-FR')} €), doublé en jetons`, api.n);
+          rain(el.querySelector('.kq-real'), 16);
+          api.complete({ euros: eur, tokens });
+        };
+        el.querySelector('.no').onclick = () => api.complete({ euros: 0, tokens: 0 });
+      },
+    },
+  ],
+};
+
+/* ───────────── La salle ───────────── */
+function openKiosque({ api, onClose }) {
+  const d = api.data;
+  const room = document.createElement('div');
+  room.className = 'room kiosque';
+  room.innerHTML = `
+    <canvas class="room-sparks"></canvas>
+    <div class="room-bar">
+      <button class="room-quit">‹ Sortir</button>
+      <div class="pot-pill kq-step"></div>
+      <button class="room-sound">${sound.on ? '♪ on' : '♪ off'}</button>
+    </div>
+    <div class="kq-title"><div class="kq-bulbs">${'<i></i>'.repeat(13)}</div>Le Kiosque<div class="kq-bulbs">${'<i></i>'.repeat(13)}</div></div>
+    <button class="howto-btn">Règles du jeu</button>
+    <div class="kq-stage"></div>`;
+  document.body.append(room);
+  document.body.classList.add('in-room');
+  requestAnimationFrame(() => room.classList.add('open'));
+  music.intensity(0.3);
+  music.play('room');
+  const q = (s) => room.querySelector(s);
+  const fx = sparks(q('.room-sparks'));
+  const stage = q('.kq-stage');
+  let closed = false;
+  const timers = [];
+  const later = (f, ms) => timers.push(setTimeout(f, ms));
+  const step = (t) => { q('.kq-step').textContent = t; };
+
+  function go() {
+    if (!d.phase || d.phase === 'house') return house();
+    if (d.phase === 'bonus') return bonus();
+    if (d.phase === 'lux-offer') return luxOffer();
+    if (d.phase === 'lux') return luxScratch();
+    return showEnd();
+  }
+
+  // 1. Ticket de la maison
+  function house() {
+    d.phase = 'house';
+    step('Ticket offert');
+    if (!d.house) {
+      const o = pick(api.rand, HOUSE);
+      d.house = { win: o.win, cells: grid(o.win, [5, 10, 15, 30], api.randInt) };
+      if (o.win) api.credit(o.win, `Jour 7 : ticket de la maison, ${o.win} jetons`, api.n);
+      d.started = true;
+      api.save();
+    }
+    ticket({
+      kind: 'house', title: 'Ticket de la maison', sub: 'Offert · 3 montants identiques = tu gagnes',
+      cells: d.house.cells, unit: 'jetons',
+      odds: HOUSE.map((o) => [o.win ? `${o.win} jetons` : 'Perdant', o.p]),
+      onDone: () => {
+        const w = d.house.win;
+        result(w ? `Trois fois <b>${w}</b> ! Tu gagnes <b>${w} jetons</b>.` : 'Pas de trio cette fois… mais la journée n\'est pas finie.', w, w >= 15, () => { d.phase = 'bonus'; api.save(); bonus(); });
+      },
+    });
+  }
+
+  // 2. Bonus jackpot
+  function bonus() {
+    step('Jour jackpot');
+    if (!d.bonus) { d.bonus = true; api.credit(JACKPOT, `Jour 7 : bonus jackpot`, api.n); api.save(); }
+    stage.innerHTML = `
+      <div class="kq-jack">
+        <div class="kq-jack-cap">Jour jackpot</div>
+        <div class="kq-jack-num">+${JACKPOT}</div>
+        <div class="kq-jack-sub">jetons offerts par la maison</div>
+        <button class="lever kq-next">Continuer</button>
+      </div>`;
+    sfx.win(true);
+    api.haptic([40, 60, 40, 60, 120]);
+    room.classList.add('flash'); later(() => room.classList.remove('flash'), 700);
+    const r = q('.kq-jack-num').getBoundingClientRect();
+    for (let k = 0; k < 5; k++) later(() => fx.emit(r.left + r.width / 2 + (Math.random() - 0.5) * 160, r.top + r.height / 2, 80, { speed: 9 }), k * 220);
+    later(() => api.refresh(), 600);
+    q('.kq-next').onclick = () => { d.phase = 'lux-offer'; api.save(); luxOffer(); };
+  }
+
+  // 3. Ticket Or (écran de mise à part)
+  function luxOffer() {
+    step('Ticket Or · facultatif');
+    const max = Math.floor(api.balance() * CONFIG.tableMaxShare);
+    const ok = PRICES.filter((p) => p <= max);
+    d.luxPick = ok.includes(d.luxPick) ? d.luxPick : ok[0];
+    stage.innerHTML = `
+      <div class="kq-offer">
+        <div class="kq-gold-mini">Ticket Or</div>
+        <p class="kq-txt">Tu veux tenter un <b>Ticket Or</b> ? Il est payant, mais il peut rapporter jusqu'à <b>20 fois son prix</b>.</p>
+        ${ok.length ? `
+        <div class="kq-prices">${PRICES.map((p) => `<button class="kq-price ${p === d.luxPick ? 'on' : ''}" data-p="${p}" ${p > max ? 'disabled' : ''}><b>${p}</b><small>jetons</small></button>`).join('')}</div>
+        <div class="kq-odds">${LUX.map((o) => `<div><span>${o.mult ? `${o.mult * d.luxPick} jetons` : 'Perdant'}</span><small>${o.mult ? `×${o.mult}` : ''}</small><b>${pct(o.p)}</b></div>`).join('')}</div>
+        <p class="kq-note2">Sur 100 Ticket Or, environ 41 rendent au moins leur prix, et 1 seul rapporte ×20.</p>
+        <button class="lever buy">Acheter le Ticket Or (${d.luxPick} jetons)</button>` : `<p class="kq-txt">Pas assez de jetons pour un Ticket Or (mise max ${max}).</p>${api.isTest() ? '<button class="lever test-add">+100 jetons (test)</button>' : ''}`}
+        <button class="lever ghost skip">Non merci</button>
+      </div>`;
+    stage.querySelectorAll('.kq-price').forEach((b) => b.onclick = () => { d.luxPick = +b.dataset.p; tone(1000, 0.05, { vol: 0.05 }); luxOffer(); });
+    stage.querySelector('.test-add')?.addEventListener('click', () => { api.credit(100, 'Test : jetons ajoutés'); api.refresh(); luxOffer(); });
+    stage.querySelector('.buy')?.addEventListener('click', () => {
+      const price = d.luxPick;
+      const o = pick(api.rand, LUX);
+      const ret = price * o.mult;
+      const vals = [1, 2, 5, 20].map((m) => m * price);
+      d.lux = { price, mult: o.mult, ret, cells: grid(ret, vals, api.randInt) };
+      api.debit(price, `Jour 7 : Ticket Or à ${price} jetons`, api.n);
+      if (ret) api.credit(ret, `Jour 7 : Ticket Or, ${ret} jetons`, api.n);
+      d.phase = 'lux';
+      api.save();
+      api.refresh();
+      luxScratch();
+    });
+    stage.querySelector('.skip').onclick = () => { d.lux = null; d.phase = 'done'; api.save(); showEnd(); };
+  }
+
+  function luxScratch() {
+    step('Ticket Or');
+    const L = d.lux;
+    ticket({
+      kind: 'gold', title: 'Ticket Or', sub: `Payé ${L.price} jetons · 3 montants identiques = tu gagnes`,
+      cells: L.cells, unit: 'jetons',
+      odds: LUX.map((o) => [o.mult ? `${o.mult * L.price} jetons` : 'Perdant', o.p]),
+      onDone: () => {
+        const big = L.mult >= 5;
+        result(L.ret ? `Trois fois <b>${L.ret}</b> ! Tu reçois <b>${L.ret} jetons</b>${L.mult === 1 ? ' (ton prix remboursé)' : ''}.` : `Ticket perdant… tes ${L.price} jetons restent au kiosque.`, L.ret, big,
+          () => { d.phase = 'done'; api.save(); showEnd(); }, L.ret ? null : true);
+      },
+    });
+  }
+
+  // ── Un ticket à gratter (canvas) ──
+  function ticket({ kind, title, sub, cells, unit, odds, onDone }) {
+    stage.innerHTML = `
+      <div class="kq-ticket ${kind}">
+        <div class="kq-head"><b>${title}</b><small>${sub}</small></div>
+        <div class="kq-area">
+          <div class="kq-grid">${cells.map((v) => `<div class="kq-cell"><i></i><b>${v}</b><small>${unit}</small></div>`).join('')}</div>
+          <canvas class="kq-foil"></canvas>
+        </div>
+      </div>
+      <div class="kq-odds small">${odds.map(([l, p]) => `<div><span>${l}</span><b>${pct(p)}</b></div>`).join('')}</div>
+      <button class="lever ghost all">Tout gratter</button>`;
+    const area = stage.querySelector('.kq-area');
+    const cv = stage.querySelector('.kq-foil');
+    const ctx = cv.getContext('2d');
+    const dpr = Math.min(2, window.devicePixelRatio || 1);
+    const R = area.getBoundingClientRect();
+    cv.width = R.width * dpr; cv.height = R.height * dpr;
+    ctx.scale(dpr, dpr);
+    const g = ctx.createLinearGradient(0, 0, R.width, R.height);
+    g.addColorStop(0, kind === 'gold' ? '#e9c46a' : '#cfd4dc'); g.addColorStop(0.5, kind === 'gold' ? '#fff1b8' : '#f4f6f9'); g.addColorStop(1, kind === 'gold' ? '#b8892a' : '#9aa2ae');
+    ctx.fillStyle = g; ctx.fillRect(0, 0, R.width, R.height);
+    ctx.fillStyle = 'rgba(0,0,0,.18)'; ctx.font = 'bold 15px serif'; ctx.textAlign = 'center';
+    for (let y = 22; y < R.height; y += 34) for (let x = (y / 34) % 2 ? 40 : 90; x < R.width; x += 110) ctx.fillText('GRATTE ICI', x, y);
+    ctx.globalCompositeOperation = 'destination-out';
+    let done = false, drawing = false, lx = 0, ly = 0, moves = 0, lastSnd = 0;
+    const pos = (e) => { const r = cv.getBoundingClientRect(); return [e.clientX - r.left, e.clientY - r.top]; };
+    const scratchTo = (x, y) => {
+      ctx.lineWidth = 46; ctx.lineCap = 'round';
+      ctx.beginPath(); ctx.moveTo(lx, ly); ctx.lineTo(x, y); ctx.stroke();
+      lx = x; ly = y;
+      const now = performance.now();
+      if (now - lastSnd > 70) { lastSnd = now; tone(2400 + Math.random() * 1600, 0.04, { type: 'sawtooth', vol: 0.015 }); }
+      if (++moves % 12 === 0) check();
+    };
+    cv.addEventListener('pointerdown', (e) => { if (done) return; drawing = true; cv.setPointerCapture(e.pointerId); [lx, ly] = pos(e); scratchTo(lx + 0.1, ly); });
+    cv.addEventListener('pointermove', (e) => { if (drawing && !done) { const [x, y] = pos(e); scratchTo(x, y); } });
+    const up = () => { drawing = false; check(); };
+    cv.addEventListener('pointerup', up); cv.addEventListener('pointercancel', up);
+    function check() {
+      if (done) return;
+      const img = ctx.getImageData(0, 0, cv.width, cv.height).data;
+      let clear = 0, n = 0;
+      for (let i = 3; i < img.length; i += 4 * 40) { n++; if (img[i] === 0) clear++; }
+      if (clear / n > 0.6) finish();
+    }
+    function finish() {
+      if (done) return;
+      done = true;
+      cv.classList.add('gone');
+      stage.querySelector('.all')?.remove();
+      // Met en valeur le trio gagnant éventuel.
+      const counts = {};
+      cells.forEach((v) => { counts[v] = (counts[v] || 0) + 1; });
+      const winV = Object.keys(counts).find((k) => counts[k] >= 3);
+      stage.querySelectorAll('.kq-cell').forEach((c, i) => c.classList.add(winV && String(cells[i]) === winV ? 'hit' : 'miss'));
+      later(onDone, 900);
+    }
+    stage.querySelector('.all').onclick = finish;
+  }
+
+  function result(html, win, big, next, lost) {
+    const box = document.createElement('div');
+    box.className = 'kq-result';
+    box.innerHTML = `<p>${html}</p><button class="lever kq-next">Continuer</button>`;
+    stage.append(box);
+    if (win) {
+      sfx.win(big); api.haptic([25, 40, 25]);
+      const r = stage.querySelector('.kq-ticket').getBoundingClientRect();
+      fx.emit(r.left + r.width / 2, r.top + r.height / 2, big ? 150 : 70, { speed: 8 });
+      if (big) { room.classList.add('flash'); later(() => room.classList.remove('flash'), 700); }
+    } else { sfx.lose(); api.haptic(60); }
+    api.refresh();
+    box.querySelector('.kq-next').onclick = next;
+    box.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+  }
+
+  function showEnd() {
+    if (closed || q('.room-end')) return;
+    step('Bilan');
+    const L = d.lux;
+    const total = (d.house?.win || 0) + (d.bonus ? JACKPOT : 0) + (L ? L.ret - L.price : 0);
+    stage.innerHTML = '';
+    const end = document.createElement('div');
+    end.className = 'room-end';
+    end.innerHTML = `
+      <div class="end-card">
+        <div class="end-cap">Bilan du kiosque</div>
+        <div class="end-total">${total >= 0 ? '+' : ''}${total}</div>
+        <div class="end-sub">jetons aujourd'hui</div>
+        <ul>
+          <li><span>Ticket de la maison</span><span></span><b>+${d.house?.win || 0}</b></li>
+          <li><span>Bonus jackpot</span><span></span><b>+${JACKPOT}</b></li>
+          ${L ? `<li><span>Ticket Or</span><span>${L.price} → ${L.ret}</span><b>${L.ret - L.price >= 0 ? '+' : ''}${L.ret - L.price}</b></li>` : ''}
+        </ul>
+        <p>Il te reste une chose à gratter… pour de vrai.</p>
+        <button class="lever end-btn">Sortir du kiosque</button>
+      </div>`;
+    room.append(end);
+    end.querySelector('.end-btn').onclick = () => close(true);
+  }
+
+  function close(finished = false) {
+    if (closed) return;
+    closed = true;
+    timers.forEach(clearTimeout);
+    removeEventListener('hashchange', onHash);
+    music.play('lounge');
+    fx.destroy();
+    room.classList.remove('open');
+    document.body.classList.remove('in-room');
+    setTimeout(() => room.remove(), 250);
+    api.refresh();
+    onClose?.(finished && d.phase === 'done');
+  }
+  const onHash = () => close();
+  addEventListener('hashchange', onHash);
+  room.addEventListener('pointerdown', unlockAudio, true);
+  q('.room-quit').onclick = () => close();
+  q('.howto-btn').onclick = () => showHowTo(room, RULES);
+  q('.room-sound').onclick = (e) => {
+    setSound(!sound.on);
+    e.target.textContent = sound.on ? '♪ on' : '♪ off';
+    document.querySelector('#snd')?.classList.toggle('off', !sound.on);
+  };
+  go();
+  if (!d.rulesSeen && d.phase === 'house') showHowTo(room, { ...RULES, button: 'J\'ai compris, je gratte' }, () => { d.rulesSeen = true; api.save(); });
+}
