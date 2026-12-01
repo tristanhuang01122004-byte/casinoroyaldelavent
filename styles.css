@@ -1370,3 +1370,6 @@ body.in-intro { overflow: hidden; }
 .kq-area.locked .kq-lock { display: grid; }
 .kiosque .kq-title { font-size: 24px; }
 .kiosque .kq-bulbs { display: none; }
+.kq-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.kq-nul { flex: none; padding: 3px 8px; border-radius: 4px; border: 1px solid #6a7280; background: linear-gradient(135deg, #cfd4dc, #f4f6f9 50%, #9aa2ae); color: #3a3f48; font-family: var(--sans, sans-serif); font-weight: 800; font-size: 8.5px; line-height: 1.15; letter-spacing: .03em; text-align: center; }
+.kq-nul.nope { animation: shake .4s; border-color: #ff3d6e; }

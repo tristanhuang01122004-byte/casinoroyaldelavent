@@ -31,6 +31,7 @@ const RULES = {
     'Ensuite, gratte la grande zone <b>« Tes numéros »</b> : 20 cases, chacune avec un numéro et, juste en dessous, une somme.',
     '<b>Si un de tes numéros est identique à un des numéros gagnants, tu gagnes la somme écrite en dessous.</b>',
     'Plusieurs numéros identiques ? <b>Les gains s\'additionnent.</b>',
+    '⚠️ Ne gratte <b>jamais</b> la petite case <b>« NUL SI DÉCOUVERT »</b> : sur un vrai ticket, ça l\'annule.',
     'Le premier ticket, <b>le Ticket de la maison</b>, est offert : aucun risque.',
     'Ensuite, si tu veux, tu peux acheter <b>un Ticket Or</b> (5, 10 ou 20 jetons) : plus cher, mais les gains sont plus gros.',
     'Tout est décidé au moment où tu reçois le ticket : gratter ne fait que le révéler.',
@@ -272,7 +273,7 @@ function openKiosque({ api, onClose }) {
     stage.innerHTML = `
       <div class="kq-ticket ${kind}">
         <div class="kq-head"><b>${title}</b><small>${sub}</small></div>
-        <div class="kq-zlabel">① Numéros gagnants</div>
+        <div class="kq-top"><div class="kq-zlabel">① Numéros gagnants</div><button class="kq-nul" aria-label="Nul si découvert">NUL SI<br>DÉCOUVERT</button></div>
         <div class="kq-area z1">
           <div class="kq-wins">${tk.wins.map((n) => `<div class="kq-w">${n}</div>`).join('')}</div>
           <canvas class="kq-foil"></canvas>
@@ -303,6 +304,24 @@ function openKiosque({ api, onClose }) {
       later(onDone, 1100);
     }
     stage.querySelector('.all').onclick = () => { zones[1].classList.remove('locked'); finish(); };
+    // Comme sur le vrai ticket : cette case ne se gratte JAMAIS.
+    stage.querySelector('.kq-nul').onclick = (e) => {
+      const b = e.currentTarget;
+      b.classList.remove('nope'); void b.offsetWidth; b.classList.add('nope');
+      tone(160, 0.35, { type: 'square', vol: 0.12 });
+      api.haptic([60, 40, 60]);
+      showHowTo(room, {
+        cap: '⚠️ Attention',
+        title: 'Stop ! Pas celle-là',
+        steps: [
+          'La case <b>« NUL SI DÉCOUVERT »</b> ne se gratte <b>jamais</b>.',
+          'Sur le vrai ticket, elle sert au buraliste pour vérifier que le ticket est valable.',
+          'Si tu la grattes, <b>le ticket ne vaut plus rien</b>, même s\'il est gagnant.',
+        ],
+        example: '<p>Ici, rien n\'est perdu : c\'était un entraînement. Sur le vrai ticket, garde tes doigts loin de cette case !</p>',
+        button: 'Compris',
+      });
+    };
   }
 
   // Une couche argentée qui se gratte au doigt.
