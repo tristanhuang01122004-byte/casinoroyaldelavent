@@ -1,6 +1,7 @@
 // Jour 7 (jackpot) : « Le Kiosque » — tickets à gratter.
 // 1. Ticket de la maison (salaire, gratuit) → 2. bonus jackpot +50 → 3. Ticket Or (facultatif, payant)
-// puis « ouvre ton cadeau n°7 » et « la banque double ta chance ».
+// puis « ouvre ton cadeau n°7 » et « la banque change ton gain ».
+// Les tickets virtuels reprennent le principe du vrai ticket : numéros gagnants + tes numéros.
 // Chaque ticket est tiré et payé AVANT d'être gratté : gratter ne fait que révéler.
 import { CONFIG } from './config.js';
 import { rain } from './app.js';
@@ -9,8 +10,8 @@ import { sparks, sfx } from './slot.js';
 import { showHowTo } from './howto.js';
 
 const JACKPOT = 50;
-const EURO_RATE = 20;   // 1 € gagné sur le vrai ticket = 20 jetons (doublé)
-const REAL_CAP = 100;   // plafond du bonus « vrai ticket »
+const EURO_RATE = 10;   // 1 € gagné sur le vrai ticket = 10 jetons
+const REAL_CAP = 200;   // plafond
 
 // Ticket de la maison (gratuit) : gains en jetons.
 const HOUSE = [
@@ -24,17 +25,18 @@ const PRICES = [5, 10, 20];
 const pct = (p) => `${(p * 100).toLocaleString('fr-FR', { maximumFractionDigits: 1 })} %`;
 
 const RULES = {
-  title: 'Les tickets à gratter',
+  title: 'Le ticket à gratter',
   steps: [
-    'Gratte la zone argentée <b>avec ton doigt</b> pour découvrir les 6 cases.',
-    'Chaque case cache un montant de jetons.',
-    '<b>Si 3 cases montrent le même montant, tu gagnes ce montant.</b> Sinon, le ticket est perdant.',
+    'En haut, gratte avec ton doigt la zone <b>« Numéros gagnants »</b> : 5 numéros apparaissent.',
+    'Ensuite, gratte la grande zone <b>« Tes numéros »</b> : 20 cases, chacune avec un numéro et, juste en dessous, une somme.',
+    '<b>Si un de tes numéros est identique à un des numéros gagnants, tu gagnes la somme écrite en dessous.</b>',
+    'Plusieurs numéros identiques ? <b>Les gains s\'additionnent.</b>',
     'Le premier ticket, <b>le Ticket de la maison</b>, est offert : aucun risque.',
     'Ensuite, si tu veux, tu peux acheter <b>un Ticket Or</b> (5, 10 ou 20 jetons) : plus cher, mais les gains sont plus gros.',
     'Tout est décidé au moment où tu reçois le ticket : gratter ne fait que le révéler.',
   ],
-  example: '<p>Tu grattes et tu trouves <b>10 · 10 · 10</b> parmi les 6 cases → tu gagnes <b>10 jetons</b>.</p><p>Ticket Or à 10 jetons avec trois fois <b>50</b> → tu reçois <b>50 jetons</b>.</p>',
-  extra: '<p><b>Les pourcentages</b> : « ×2 → 15 % » veut dire que sur 100 tickets, environ 15 rapportent le double de leur prix.</p><p>Bouton <b>« Tout gratter »</b> si tu es pressé.</p>',
+  example: '<p>Numéros gagnants : 7 · 12 · 19 · 25 · 33.</p><p>Dans tes numéros, tu trouves un <b>12</b> avec <b>10</b> en dessous, et un <b>33</b> avec <b>5</b> en dessous → tu gagnes <b>15 jetons</b>.</p>',
+  extra: '<p><b>Les pourcentages</b> : « 10 jetons → 20 % » veut dire que sur 100 tickets, environ 20 rapportent 10 jetons.</p><p>Bouton <b>« Tout gratter »</b> si tu es pressé.</p>',
 };
 
 function pick(rand, table) {
@@ -42,26 +44,22 @@ function pick(rand, table) {
   for (const row of table) { if ((u -= row.p) < 0) return row; }
   return table[table.length - 1];
 }
-// Construit 6 cases cohérentes avec le résultat (souvent des paires pour le frisson).
-function grid(winAmount, values, randInt) {
-  const others = values.filter((v) => v !== winAmount && v > 0);
-  const cells = [];
-  if (winAmount > 0) {
-    cells.push(winAmount, winAmount, winAmount);
-    const pool = [...others];
-    while (cells.length < 6) cells.push(pool.splice(randInt(pool.length), 1)[0] ?? others[randInt(others.length)]);
-  } else {
-    // Perdant : au plus 2 fois chaque montant (deux paires = presque !).
-    const pool = values.filter((v) => v > 0);
-    const a = pool[randInt(pool.length)];
-    let b = pool[randInt(pool.length)]; if (b === a) b = pool[(pool.indexOf(a) + 1) % pool.length];
-    cells.push(a, a, b, b);
-    const rest = pool.filter((v) => v !== a && v !== b);
-    while (cells.length < 6) cells.push(rest.length ? rest.splice(randInt(rest.length), 1)[0] : pool[randInt(pool.length)]);
-  }
-  for (let i = cells.length - 1; i > 0; i--) { const j = randInt(i + 1); [cells[i], cells[j]] = [cells[j], cells[i]]; }
-  return cells;
+// Fabrique un ticket façon « CASH » : 5 numéros gagnants, 20 numéros avec une somme.
+// `parts` = sommes gagnantes (souvent 2 pour apprendre que les gains s'additionnent).
+function makeTicket(parts, amounts, randInt) {
+  const all = Array.from({ length: 40 }, (_, i) => i + 1);
+  const take = (arr) => arr.splice(randInt(arr.length), 1)[0];
+  const wins = [];
+  for (let k = 0; k < 5; k++) wins.push(take(all));
+  const losers = [...all];          // numéros qui ne sont pas gagnants
+  const winPool = [...wins];
+  const nums = [];
+  parts.forEach((a) => nums.push({ n: take(winPool), a, win: true }));
+  while (nums.length < 20) nums.push({ n: losers[randInt(losers.length)], a: amounts[randInt(amounts.length)], win: false });
+  for (let i = nums.length - 1; i > 0; i--) { const j = randInt(i + 1); [nums[i], nums[j]] = [nums[j], nums[i]]; }
+  return { wins: wins.sort((x, y) => x - y), nums };
 }
+const SPLIT = { 15: [10, 5], 30: [20, 10] };
 
 export const d7 = {
   steps: () => [
@@ -106,12 +104,12 @@ export const d7 = {
     },
     {
       id: 'real',
-      title: 'La banque double ta chance',
+      title: 'La banque change ton gain',
       summary: (d) => (d.euros ? `+${d.tokens} jetons` : 'Perdant'),
       render(el, api) {
         const d = api.data;
         el.innerHTML = `
-          <p class="lead">Ton vrai ticket est gagnant ? La banque te le convertit en jetons, <b>doublé</b> : 1 € gagné = <b>${EURO_RATE} jetons</b> (jusqu'à ${REAL_CAP} jetons).</p>
+          <p class="lead">Ton vrai ticket est gagnant ? La banque te change ton gain en jetons : <b>1 € gagné = ${EURO_RATE} jetons</b> (jusqu'à ${REAL_CAP} jetons). Et tu gardes ton gain en euros, évidemment.</p>
           <p class="muted">Sur l'honneur : ta croupière te fait confiance.</p>
           <div class="kq-real">
             <input class="input kq-eur" type="number" inputmode="decimal" min="0" step="0.5" placeholder="Montant gagné en €">
@@ -123,7 +121,7 @@ export const d7 = {
           const eur = Math.max(0, parseFloat(String(inp.value).replace(',', '.')) || 0);
           if (!eur) { inp.classList.add('shake'); setTimeout(() => inp.classList.remove('shake'), 400); return; }
           const tokens = Math.min(REAL_CAP, Math.round(eur * EURO_RATE));
-          api.credit(tokens, `Jour 7 : vrai ticket gagnant (${eur.toLocaleString('fr-FR')} €), doublé en jetons`, api.n);
+          api.credit(tokens, `Jour 7 : vrai ticket gagnant (${eur.toLocaleString('fr-FR')} €) changé en jetons`, api.n);
           rain(el.querySelector('.kq-real'), 16);
           api.complete({ euros: eur, tokens });
         };
@@ -175,18 +173,18 @@ function openKiosque({ api, onClose }) {
     step('Ticket offert');
     if (!d.house) {
       const o = pick(api.rand, HOUSE);
-      d.house = { win: o.win, cells: grid(o.win, [5, 10, 15, 30], api.randInt) };
+      d.house = { win: o.win, ...makeTicket(o.win ? (SPLIT[o.win] || [o.win]) : [], [5, 10, 20, 30, 50, 100], api.randInt) };
       if (o.win) api.credit(o.win, `Jour 7 : ticket de la maison, ${o.win} jetons`, api.n);
       d.started = true;
       api.save();
     }
     ticket({
-      kind: 'house', title: 'Ticket de la maison', sub: 'Offert · 3 montants identiques = tu gagnes',
-      cells: d.house.cells, unit: 'jetons',
+      kind: 'house', title: 'Ticket de la maison', sub: 'Offert · un de tes numéros = un numéro gagnant → tu gagnes la somme',
+      tk: d.house,
       odds: HOUSE.map((o) => [o.win ? `${o.win} jetons` : 'Perdant', o.p]),
       onDone: () => {
         const w = d.house.win;
-        result(w ? `Trois fois <b>${w}</b> ! Tu gagnes <b>${w} jetons</b>.` : 'Pas de trio cette fois… mais la journée n\'est pas finie.', w, w >= 15, () => { d.phase = 'bonus'; api.save(); bonus(); });
+        result(w ? `${explain(d.house)} Tu gagnes <b>${w} jetons</b>.` : 'Aucun de tes numéros n\'est gagnant… mais la journée n\'est pas finie.', w, w >= 15, () => { d.phase = 'bonus'; api.save(); bonus(); });
       },
     });
   }
@@ -234,8 +232,9 @@ function openKiosque({ api, onClose }) {
       const price = d.luxPick;
       const o = pick(api.rand, LUX);
       const ret = price * o.mult;
-      const vals = [1, 2, 5, 20].map((m) => m * price);
-      d.lux = { price, mult: o.mult, ret, cells: grid(ret, vals, api.randInt) };
+      const vals = [1, 2, 5, 10, 20, 50].map((m) => m * price);
+      const parts = !ret ? [] : o.mult === 2 ? [price, price] : o.mult === 20 ? [ret / 2, ret / 2] : [ret];
+      d.lux = { price, mult: o.mult, ret, ...makeTicket(parts, vals, api.randInt) };
       api.debit(price, `Jour 7 : Ticket Or à ${price} jetons`, api.n);
       if (ret) api.credit(ret, `Jour 7 : Ticket Or, ${ret} jetons`, api.n);
       d.phase = 'lux';
@@ -250,31 +249,65 @@ function openKiosque({ api, onClose }) {
     step('Ticket Or');
     const L = d.lux;
     ticket({
-      kind: 'gold', title: 'Ticket Or', sub: `Payé ${L.price} jetons · 3 montants identiques = tu gagnes`,
-      cells: L.cells, unit: 'jetons',
+      kind: 'gold', title: 'Ticket Or', sub: `Payé ${L.price} jetons · un de tes numéros = un numéro gagnant → tu gagnes la somme`,
+      tk: L,
       odds: LUX.map((o) => [o.mult ? `${o.mult * L.price} jetons` : 'Perdant', o.p]),
       onDone: () => {
         const big = L.mult >= 5;
-        result(L.ret ? `Trois fois <b>${L.ret}</b> ! Tu reçois <b>${L.ret} jetons</b>${L.mult === 1 ? ' (ton prix remboursé)' : ''}.` : `Ticket perdant… tes ${L.price} jetons restent au kiosque.`, L.ret, big,
+        result(L.ret ? `${explain(L)} Tu reçois <b>${L.ret} jetons</b>${L.mult === 1 ? ' (ton prix remboursé)' : ''}.` : `Ticket perdant… tes ${L.price} jetons restent au kiosque.`, L.ret, big,
           () => { d.phase = 'done'; api.save(); showEnd(); }, L.ret ? null : true);
       },
     });
   }
 
-  // ── Un ticket à gratter (canvas) ──
-  function ticket({ kind, title, sub, cells, unit, odds, onDone }) {
+  // Phrase qui explique les numéros gagnants trouvés.
+  function explain(t) {
+    const hits = t.nums.filter((x) => x.win);
+    return hits.map((x) => `Ton <b>${x.n}</b> est un numéro gagnant : +${x.a}.`).join(' ');
+  }
+
+  // ── Un ticket à gratter façon CASH (deux zones à gratter) ──
+  function ticket({ kind, title, sub, tk, odds, onDone }) {
+    if (!tk.nums) { const t = makeTicket(tk.win ? [tk.win] : tk.ret ? [tk.ret] : [], [5, 10, 20], api.randInt); tk.wins = t.wins; tk.nums = t.nums; api.save(); }
     stage.innerHTML = `
       <div class="kq-ticket ${kind}">
         <div class="kq-head"><b>${title}</b><small>${sub}</small></div>
-        <div class="kq-area">
-          <div class="kq-grid">${cells.map((v) => `<div class="kq-cell"><i></i><b>${v}</b><small>${unit}</small></div>`).join('')}</div>
+        <div class="kq-zlabel">① Numéros gagnants</div>
+        <div class="kq-area z1">
+          <div class="kq-wins">${tk.wins.map((n) => `<div class="kq-w">${n}</div>`).join('')}</div>
           <canvas class="kq-foil"></canvas>
+        </div>
+        <div class="kq-zlabel">② Tes numéros</div>
+        <div class="kq-area z2 locked">
+          <div class="kq-grid">${tk.nums.map((x) => `<div class="kq-cell"><b>${x.n}</b><small>${x.a}</small></div>`).join('')}</div>
+          <canvas class="kq-foil"></canvas>
+          <div class="kq-lock">Gratte d'abord les numéros gagnants ↑</div>
         </div>
       </div>
       <div class="kq-odds small">${odds.map(([l, p]) => `<div><span>${l}</span><b>${pct(p)}</b></div>`).join('')}</div>
       <button class="lever ghost all">Tout gratter</button>`;
-    const area = stage.querySelector('.kq-area');
-    const cv = stage.querySelector('.kq-foil');
+    let finished = false;
+    const zones = [...stage.querySelectorAll('.kq-area')];
+    const states = zones.map((z, i) => foil(z, kind, i === 0 ? 'GAGNANTS' : 'GRATTE ICI', () => {
+      if (i === 0) { zones[1].classList.remove('locked'); tone(1500, 0.1, { type: 'triangle', vol: 0.08 }); }
+      else finish();
+    }));
+    function finish() {
+      if (finished) return;
+      finished = true;
+      states.forEach((st) => st.clear());
+      stage.querySelector('.all')?.remove();
+      const set = new Set(tk.wins);
+      stage.querySelectorAll('.kq-w').forEach((w) => w.classList.add(tk.nums.some((x) => x.win && x.n === +w.textContent) ? 'hit' : 'idle'));
+      stage.querySelectorAll('.kq-cell').forEach((c, i) => c.classList.add(set.has(tk.nums[i].n) ? 'hit' : 'miss'));
+      later(onDone, 1100);
+    }
+    stage.querySelector('.all').onclick = () => { zones[1].classList.remove('locked'); finish(); };
+  }
+
+  // Une couche argentée qui se gratte au doigt.
+  function foil(area, kind, label, onClear) {
+    const cv = area.querySelector('.kq-foil');
     const ctx = cv.getContext('2d');
     const dpr = Math.min(2, window.devicePixelRatio || 1);
     const R = area.getBoundingClientRect();
@@ -283,20 +316,20 @@ function openKiosque({ api, onClose }) {
     const g = ctx.createLinearGradient(0, 0, R.width, R.height);
     g.addColorStop(0, kind === 'gold' ? '#e9c46a' : '#cfd4dc'); g.addColorStop(0.5, kind === 'gold' ? '#fff1b8' : '#f4f6f9'); g.addColorStop(1, kind === 'gold' ? '#b8892a' : '#9aa2ae');
     ctx.fillStyle = g; ctx.fillRect(0, 0, R.width, R.height);
-    ctx.fillStyle = 'rgba(0,0,0,.18)'; ctx.font = 'bold 15px serif'; ctx.textAlign = 'center';
-    for (let y = 22; y < R.height; y += 34) for (let x = (y / 34) % 2 ? 40 : 90; x < R.width; x += 110) ctx.fillText('GRATTE ICI', x, y);
+    ctx.fillStyle = 'rgba(0,0,0,.2)'; ctx.font = 'bold 14px serif'; ctx.textAlign = 'center';
+    for (let y = 22; y < R.height + 10; y += 32) for (let x = (y / 32) % 2 ? 50 : 100; x < R.width; x += 110) ctx.fillText(label === 'GAGNANTS' ? '★ ★ ★' : label, x, Math.min(y, R.height - 8));
     ctx.globalCompositeOperation = 'destination-out';
     let done = false, drawing = false, lx = 0, ly = 0, moves = 0, lastSnd = 0;
     const pos = (e) => { const r = cv.getBoundingClientRect(); return [e.clientX - r.left, e.clientY - r.top]; };
     const scratchTo = (x, y) => {
-      ctx.lineWidth = 46; ctx.lineCap = 'round';
+      ctx.lineWidth = 40; ctx.lineCap = 'round';
       ctx.beginPath(); ctx.moveTo(lx, ly); ctx.lineTo(x, y); ctx.stroke();
       lx = x; ly = y;
       const now = performance.now();
       if (now - lastSnd > 70) { lastSnd = now; tone(2400 + Math.random() * 1600, 0.04, { type: 'sawtooth', vol: 0.015 }); }
       if (++moves % 12 === 0) check();
     };
-    cv.addEventListener('pointerdown', (e) => { if (done) return; drawing = true; cv.setPointerCapture(e.pointerId); [lx, ly] = pos(e); scratchTo(lx + 0.1, ly); });
+    cv.addEventListener('pointerdown', (e) => { if (done || area.classList.contains('locked')) return; drawing = true; cv.setPointerCapture(e.pointerId); [lx, ly] = pos(e); scratchTo(lx + 0.1, ly); });
     cv.addEventListener('pointermove', (e) => { if (drawing && !done) { const [x, y] = pos(e); scratchTo(x, y); } });
     const up = () => { drawing = false; check(); };
     cv.addEventListener('pointerup', up); cv.addEventListener('pointercancel', up);
@@ -305,21 +338,10 @@ function openKiosque({ api, onClose }) {
       const img = ctx.getImageData(0, 0, cv.width, cv.height).data;
       let clear = 0, n = 0;
       for (let i = 3; i < img.length; i += 4 * 40) { n++; if (img[i] === 0) clear++; }
-      if (clear / n > 0.6) finish();
+      if (clear / n > 0.6) { clearIt(); onClear(); }
     }
-    function finish() {
-      if (done) return;
-      done = true;
-      cv.classList.add('gone');
-      stage.querySelector('.all')?.remove();
-      // Met en valeur le trio gagnant éventuel.
-      const counts = {};
-      cells.forEach((v) => { counts[v] = (counts[v] || 0) + 1; });
-      const winV = Object.keys(counts).find((k) => counts[k] >= 3);
-      stage.querySelectorAll('.kq-cell').forEach((c, i) => c.classList.add(winV && String(cells[i]) === winV ? 'hit' : 'miss'));
-      later(onDone, 900);
-    }
-    stage.querySelector('.all').onclick = finish;
+    function clearIt() { done = true; cv.classList.add('gone'); }
+    return { clear: () => { if (!done) clearIt(); } };
   }
 
   function result(html, win, big, next, lost) {

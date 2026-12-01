@@ -1348,3 +1348,25 @@ body.in-intro { overflow: hidden; }
 .kq-ticket .kq-head b { color: #a3062a; }
 .kq-result .lever { width: 100%; }
 .kq-offer .kq-odds { grid-template-columns: repeat(5, 1fr); }
+
+/* Jour 7 v2 : ticket façon CASH */
+.kq-ticket { padding: 8px; }
+.kq-ticket .kq-head { margin-bottom: 4px; }
+.kq-ticket .kq-head small { text-align: center; font-size: 13px; line-height: 1.2; }
+.kq-zlabel { font-family: var(--sc); font-weight: 800; font-size: 13px; letter-spacing: .06em; margin: 4px 2px 3px; color: #2a0822; }
+.kq-ticket.gold .kq-zlabel { color: #ffe8a3; }
+.kq-wins { display: grid; grid-template-columns: repeat(5, 1fr); gap: 5px; padding: 6px; background: #1c4a3a; }
+.kq-w { height: 40px; display: grid; place-items: center; border-radius: 50%; aspect-ratio: 1; margin: auto; background: #ffd23f; color: #1c0d0b; font-family: var(--sc); font-weight: 900; font-size: 18px; border: 2px solid #fff; transition: transform .3s, opacity .3s; }
+.kq-w.hit { background: #fff; box-shadow: 0 0 0 3px #ff3d6e, 0 0 14px rgba(255, 61, 110, .8); transform: scale(1.12); }
+.kq-w.idle { opacity: .55; }
+.kq-grid { grid-template-columns: repeat(4, 1fr) !important; gap: 4px !important; padding: 5px !important; }
+.kq-cell { height: clamp(38px, calc((100dvh - 560px) / 5), 52px) !important; border-width: 1px !important; justify-content: center; gap: 0; }
+.kq-cell b { font-size: 19px !important; }
+.kq-cell small { font-size: 11px; font-weight: 700; color: #a3062a; }
+.kq-cell small::after { content: ' jetons'; font-weight: 400; color: #6a4a55; }
+.kq-cell.hit { transform: scale(1.08); }
+.kq-area.z2 { position: relative; }
+.kq-lock { position: absolute; inset: 0; display: none; place-items: center; text-align: center; padding: 10px; background: rgba(30, 6, 24, .55); color: #fff; font-family: var(--sc); font-weight: 800; font-size: 16px; pointer-events: none; }
+.kq-area.locked .kq-lock { display: grid; }
+.kiosque .kq-title { font-size: 24px; }
+.kiosque .kq-bulbs { display: none; }
