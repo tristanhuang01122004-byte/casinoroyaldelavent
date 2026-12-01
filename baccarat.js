@@ -174,11 +174,10 @@ function openSalon({ api, onClose }) {
     const bet = Math.max(1, Math.min(max, d.pick));
     const res = deal(api.randInt);
     const ret = payout(d.side, bet, res.winner);
-    const r = { bet, side: d.side, ...res, ret };
+    const r = { bet, side: d.side, ...res, ret, paid: false };
     d.rounds.push(r);
     d.started = true;
     api.debit(bet, `Jour 5 : baccarat, manche ${d.rounds.length} : ${bet} sur ${SIDES[r.side].label}`, api.n);
-    if (ret) api.credit(ret, `Jour 5 : baccarat, manche ${d.rounds.length} : ${ret === bet && r.winner === 'egalite' && r.side !== 'egalite' ? 'mise rendue (égalité)' : 'gagné'}`, api.n);
     recount();
     api.save();
     animate(r);
@@ -224,7 +223,14 @@ function openSalon({ api, onClose }) {
     later(() => result(r), t + 300);
   }
 
+  function pay(r) {
+    if (r.paid !== false) return;
+    r.paid = true;
+    if (r.ret) api.credit(r.ret, `Jour 5 : baccarat, manche ${d.rounds.indexOf(r) + 1} : ${r.ret === r.bet && r.winner === 'egalite' && r.side !== 'egalite' ? 'mise rendue (égalité)' : 'gagné'}`, api.n);
+    api.save();
+  }
   function result(r) {
+    pay(r);
     const tp = tot(r.p), tb = tot(r.b);
     showFinal('joueur', tp, r.winner); showFinal('banque', tb, r.winner);
     const won = r.side === r.winner;
@@ -310,6 +316,7 @@ function openSalon({ api, onClose }) {
     document.querySelector('#snd')?.classList.toggle('off', !sound.on);
   };
 
+  d.rounds.forEach(pay); // une manche interrompue est payée à la réouverture
   if (d.rounds.length >= ROUNDS) { header(ROUNDS); showEnd(); }
   else {
     betScreen();

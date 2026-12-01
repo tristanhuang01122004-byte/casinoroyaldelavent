@@ -9,6 +9,7 @@ import { d4 } from './crash.js';
 import { d5 } from './baccarat.js';
 import { d6 } from './blackjack.js';
 import { d7 } from './scratch.js';
+import { d8 } from './roulette.js';
 import { ornament } from './ornaments.js';
 import { openSlotRoom, SYMBOLS } from './slot.js';
 
@@ -177,5 +178,6 @@ export const GAMES = {
   d5,
   d6,
   d7,
+  d8,
 };
 

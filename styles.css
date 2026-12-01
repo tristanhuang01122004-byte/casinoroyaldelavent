@@ -1407,3 +1407,82 @@ body.in-intro { overflow: hidden; }
 .l7.count .l7-sub { opacity: 1; }
 .l7-go { position: relative; width: min(80vw, 320px); margin-top: 14px; opacity: 0; pointer-events: none; transition: opacity .6s; }
 .l7.done .l7-go { opacity: 1; pointer-events: auto; animation: cashPulse 1.4s ease-in-out infinite !important; }
+
+/* ═════════════ Jour 8 : Monte-Carlo (roulette) ═════════════ */
+.mc-teaser { text-align: center; }
+.mc-mini { width: 74px; height: 74px; margin: 4px auto 10px; border-radius: 50%; background: repeating-conic-gradient(#b3122e 0 9.73deg, #111 9.73deg 19.46deg); border: 4px solid #c9a24a; box-shadow: inset 0 0 0 16px #5a3d16; animation: spinRays 6s linear infinite; }
+.montecarlo {
+  --ivory: #f6efe0; --gilt: #c9a24a; --gilt-hi: #f0d48a;
+  color: #1c1610; gap: 6px;
+  background:
+    radial-gradient(50% 25% at 50% 0%, rgba(255, 236, 180, .9), transparent 75%),
+    repeating-linear-gradient(90deg, #f6efe0 0 40px, #efe5cf 40px 41px),
+    #f6efe0;
+}
+.montecarlo .room-bar button { color: #1c1610; border-color: var(--gilt); background: rgba(255, 255, 255, .6); }
+.montecarlo .pot-pill { color: #5a4a2a; font-family: var(--sc); }
+.montecarlo .pot-pill b { color: #1c1610; }
+.montecarlo .room-bal { background: #1c1610; }
+.mc-title { text-align: center; font-family: var(--sc); font-weight: 900; font-size: 30px; letter-spacing: .14em; color: #1c1610; }
+.mc-title::before, .mc-title::after { content: '✦'; color: var(--gilt); margin: 0 10px; font-size: 18px; vertical-align: 4px; }
+.montecarlo .howto-btn { color: #5a4a2a; }
+.mc-wheel-wrap { position: relative; width: min(66vw, calc(100dvh - 520px), 270px); min-width: 170px; aspect-ratio: 1; margin: 0 auto; }
+.mc-wheel { position: absolute; inset: 0; border-radius: 50%; box-shadow: 0 10px 30px rgba(60, 40, 10, .35); will-change: transform; }
+.mc-svg { width: 100%; height: 100%; display: block; }
+.mc-ball-track { --r: 46%; position: absolute; inset: 0; will-change: transform; pointer-events: none; }
+.mc-ball { position: absolute; left: 50%; top: calc(50% - var(--r)); width: 7%; aspect-ratio: 1; border-radius: 50%; transform: translate(-50%, -50%); background: radial-gradient(circle at 35% 30%, #fff, #d8d8d8 60%, #999); box-shadow: 0 1px 3px rgba(0, 0, 0, .6); }
+.mc-pointer { position: absolute; left: 50%; top: -14px; transform: translateX(-50%); color: var(--gilt); font-size: 18px; text-shadow: 0 1px 0 #1c1610; }
+.mc-result { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%) scale(.3); width: 34%; aspect-ratio: 1; border-radius: 50%; display: grid; place-items: center; align-content: center; opacity: 0; background: #1c1610; border: 3px solid var(--gilt-hi); color: #fff; transition: transform .5s cubic-bezier(.2, 1.6, .4, 1), opacity .3s; }
+.mc-result.show { opacity: 1; transform: translate(-50%, -50%) scale(1); }
+.mc-result b { font-family: var(--sc); font-weight: 900; font-size: clamp(28px, 9vw, 40px); line-height: 1; }
+.mc-result small { font-size: 12px; font-style: italic; }
+.mc-result.c-rouge { background: #b3122e; } .mc-result.c-vert { background: #1f7a4a; }
+.mc-msg { text-align: center; min-height: 24px; font-size: 17px; font-style: italic; color: #3a2e1c; }
+.mc-msg b { font-style: normal; font-family: var(--sc); }
+.c-rouge { color: #b3122e; } .c-noir { color: #111; } .c-vert { color: #1f7a4a; }
+.mc-panel { display: flex; flex-direction: column; gap: 6px; }
+.mc-bet { display: flex; flex-direction: column; gap: 6px; padding: 8px; border-radius: 12px; background: #1f5a3c; border: 3px solid var(--gilt); box-shadow: inset 0 0 0 2px #163f2a; color: #fff; animation: btIn .4s ease; }
+.mc-chips { display: flex; align-items: center; gap: 6px; font-size: 14px; }
+.mc-cv { width: 38px; height: 38px; border-radius: 50%; border: 3px dashed #fff; background: #8e0d19; color: #fff; font-family: var(--sc); font-weight: 900; font-size: 15px; }
+.mc-cv.on { background: var(--gilt-hi); color: #1c1610; border-color: #1c1610; transform: scale(1.12); }
+.mc-tot { margin-left: auto; font-size: 14px; }
+.mc-tot b { font-family: var(--sc); font-size: 18px; }
+.mc-grid { display: grid; grid-template-columns: repeat(6, 1fr); gap: 4px; }
+.mc-grid.three { grid-template-columns: repeat(3, 1fr); }
+.mc-b { position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center; min-height: 46px; padding: 2px; border-radius: 6px; border: 1px solid rgba(255, 255, 255, .55); background: rgba(0, 0, 0, .15); color: #fff; line-height: 1.05; }
+.mc-b span { font-family: var(--sc); font-weight: 800; font-size: 13px; }
+.mc-b small { font-size: 11px; color: var(--gilt-hi); }
+.mc-b.red { background: #b3122e; } .mc-b.blk { background: #111; }
+.mc-chip { position: absolute; top: -8px; right: -6px; min-width: 24px; height: 24px; padding: 0 4px; border-radius: 12px; display: grid; place-items: center; font-style: normal; font-family: var(--sc); font-weight: 900; font-size: 13px; background: var(--gilt-hi); color: #1c1610; border: 2px dashed #8e0d19; }
+.mc-num-btn { padding: 8px; border-radius: 6px; border: 1px dashed rgba(255, 255, 255, .7); background: transparent; color: #fff; font-family: var(--sc); font-weight: 700; font-size: 14px; }
+.row-btns { display: flex; gap: 8px; }
+.row-btns .lever { flex: 1; }
+.montecarlo .lever { background: linear-gradient(180deg, var(--gilt-hi), var(--gilt)); color: #1c1610; border-color: #5a3d16; animation: none !important; }
+.montecarlo .lever.ghost { background: transparent; color: #fff; border-color: rgba(255, 255, 255, .6); }
+.montecarlo .mc-next-wrap .lever, .montecarlo .room-end .lever { width: 100%; }
+.mc-note { margin: 0; text-align: center; }
+.mc-pick .mc-pick-note { font-size: 15px; margin: 0 0 8px; }
+.mc-nums { display: grid; grid-template-columns: repeat(6, 1fr); gap: 4px; margin-bottom: 10px; }
+.mc-n { position: relative; height: 38px; border-radius: 6px; border: 0; color: #fff; font-family: var(--sc); font-weight: 900; font-size: 15px; }
+.mc-n.red { background: #b3122e; } .mc-n.blk { background: #111; } .mc-n.green { background: #1f7a4a; grid-column: 1 / -1; }
+.mc-n i { position: absolute; top: -6px; right: -4px; font-style: normal; font-size: 11px; background: #f0d48a; color: #1c1610; border-radius: 8px; padding: 0 4px; }
+.mc-live { background: #1c1610; border-color: var(--gilt); color: #fff; }
+.mc-live .live-cap { color: var(--gilt-hi); } .mc-live .live-state { color: #d8ccb0; }
+.mc-live .live-big { color: #fff; } .mc-live .lr-bar i { background: var(--gilt); } .mc-live .lr-gain { color: var(--gilt-hi); }
+.mc-live .live-row.hit { background: var(--gilt-hi); color: #1c1610; } .mc-live .live-row.hit .lr-gain { color: #1c1610; }
+.mc-live .live-row.miss { opacity: .35; }
+.montecarlo .wh { background: #1c1610; border-color: var(--gilt); color: #fff; }
+.montecarlo .room-end { background: rgba(28, 22, 16, .85); }
+.montecarlo .end-card { background: #f6efe0; border-color: var(--gilt); color: #1c1610; }
+.montecarlo .end-total { color: #1c1610; text-shadow: none; }
+.montecarlo .end-cap, .montecarlo .end-sub { color: #5a4a2a; }
+.montecarlo .end-card li b { color: #8e0d19; }
+.mc-lucky { position: fixed; inset: 0; z-index: 9; max-width: none !important; display: grid; place-items: center; padding: 20px; background: rgba(28, 6, 14, .8); animation: fade .4s; }
+.mc-lucky-card { width: 100%; max-width: 340px; text-align: center; padding: 20px 18px; border-radius: 16px; background: #fff7f2; border: 3px solid #b3122e; color: #1c0d0b; animation: invIn .7s cubic-bezier(.2, 1.4, .4, 1); }
+.mc-lucky-n { width: 90px; height: 90px; margin: 0 auto 10px; border-radius: 50%; display: grid; place-items: center; background: #b3122e; color: #fff; font-family: var(--sc); font-weight: 900; font-size: 48px; box-shadow: 0 0 0 6px #fff7f2, 0 0 0 8px #b3122e; }
+.mc-lucky-card p { font-size: 18px; margin: 0 0 8px; }
+.mc-lucky-b b { color: #b3122e; }
+.mc-lucky-sign { font-style: italic; font-size: 20px; color: #b3122e; margin-bottom: 10px; }
+.mc-lucky .lever { width: 100%; background: #b3122e; color: #fff; border-color: #6b0019; font-size: 24px; animation: none !important; }
+.mc-result, .mc-result.c-rouge, .mc-result.c-noir, .mc-result.c-vert { color: #fff; }
+.mc-result b { color: #fff !important; }
