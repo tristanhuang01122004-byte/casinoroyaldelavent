@@ -1486,3 +1486,60 @@ body.in-intro { overflow: hidden; }
 .mc-lucky .lever { width: 100%; background: #b3122e; color: #fff; border-color: #6b0019; font-size: 24px; animation: none !important; }
 .mc-result, .mc-result.c-rouge, .mc-result.c-noir, .mc-result.c-vert { color: #fff; }
 .mc-result b { color: #fff !important; }
+
+/* ═════════════ Jour 9 : la Fête foraine (Plinko) ═════════════ */
+.pk-teaser { text-align: center; }
+.pk-mini { display: grid; grid-template-columns: repeat(4, 10px); justify-content: center; gap: 8px; margin: 6px 0 12px; }
+.pk-mini i { width: 10px; height: 10px; border-radius: 50%; background: #ff4fd8; box-shadow: 0 0 8px #ff4fd8; }
+.pk-mini i:nth-child(even) { background: #3ff3ff; box-shadow: 0 0 8px #3ff3ff; }
+.fete {
+  color: #f4ecff; gap: 6px;
+  background:
+    radial-gradient(50% 30% at 15% 0%, rgba(255, 79, 216, .35), transparent 70%),
+    radial-gradient(50% 30% at 85% 0%, rgba(63, 243, 255, .3), transparent 70%),
+    radial-gradient(70% 40% at 50% 100%, rgba(255, 210, 63, .18), transparent 70%),
+    #0b0b24;
+}
+.fete .room-bar button { color: #3ff3ff; border-color: #3a3a8a; background: rgba(11, 11, 36, .7); }
+.fete .pot-pill { color: #c9b8ff; font-family: var(--sc); }
+.fete .pot-pill b { color: #fff; }
+.pk-title { text-align: center; font-family: var(--sc); font-weight: 900; font-size: 28px; letter-spacing: .06em; color: #fff; text-shadow: 0 0 8px #ff4fd8, 0 0 22px #ff4fd8, 2px 2px 0 #3ff3ff; animation: neon 2.6s ease-in-out infinite; }
+.fete .howto-btn { color: #3ff3ff; }
+.pk-board { position: relative; width: 100%; height: clamp(220px, calc(100dvh - 470px), 360px); border-radius: 14px; border: 2px solid #3a3a8a; background: radial-gradient(ellipse at 50% 30%, #17174a, #0b0b24 75%); box-shadow: inset 0 0 30px rgba(255, 79, 216, .15); overflow: hidden; }
+.pk-cv { position: absolute; inset: 0; width: 100%; height: 100%; }
+.pk-slots { display: grid; grid-template-columns: repeat(13, 1fr); gap: 2px; margin-top: -4px; }
+.pk-s { display: flex; flex-direction: column; align-items: center; justify-content: center; min-height: 40px; padding: 2px 0; border-radius: 0 0 6px 6px; font-family: var(--sc); color: #0b0b24; line-height: 1; transition: opacity .3s, transform .3s; }
+.pk-s b { font-size: 11.5px; font-weight: 900; }
+.pk-s small { font-family: var(--serif); font-size: 8.5px; margin-top: 2px; white-space: nowrap; }
+.pk-s.t0 { background: #ff4fd8; } .pk-s.t1 { background: #ff7a59; } .pk-s.t2 { background: #ffb627; }
+.pk-s.t3 { background: #ffd23f; } .pk-s.t4 { background: #a8f06a; } .pk-s.t5 { background: #3ff3ff; } .pk-s.t6 { background: #8fa3ff; }
+.pk-s.off { opacity: .2; }
+.pk-s.hit { transform: translateY(-6px) scale(1.15); box-shadow: 0 0 18px #fff; outline: 2px solid #fff; animation: chipHit .4s 3; }
+.pk-msg { text-align: center; min-height: 24px; font-size: 18px; font-style: italic; }
+.pk-msg b { font-style: normal; font-family: var(--sc); color: #ffd23f; }
+.pk-panel { display: flex; flex-direction: column; gap: 6px; }
+.pk-bet { display: flex; flex-direction: column; gap: 6px; padding: 10px; border-radius: 12px; background: rgba(11, 11, 36, .85); border: 1px solid #3a3a8a; animation: btIn .4s ease; }
+.fete .chip-btn { background: #2a1060; border: 2px dashed #3ff3ff; width: 42px; height: 42px; }
+.fete .bet-val b { color: #fff; font-size: 30px; }
+.fete .bet-val small { color: #c9b8ff; }
+.pk-note { margin: 0; text-align: center; font-size: 15px; color: #c9b8ff; }
+.pk-note b { color: #ffd23f; }
+.pk-yourbet { text-align: center; padding: 10px; border: 1px dashed #3a3a8a; border-radius: 10px; color: #c9b8ff; }
+.pk-yourbet b { color: #fff; font-family: var(--sc); }
+.fete .lever { background: linear-gradient(180deg, #ff7ae4, #d02fb8); color: #fff; border-color: #4a0a40; animation: none !important; }
+.fete .lever.ghost { background: transparent; color: #c9b8ff; border-color: #3a3a8a; }
+.fete .wh { background: #17174a; border-color: #ff4fd8; color: #fff; }
+.fete .room-end { background: rgba(11, 11, 36, .88); }
+.fete .end-card { background: #12123a; border-color: #ff4fd8; }
+.fete .end-total { color: #fff; text-shadow: 0 0 20px #ff4fd8; }
+.fete .end-cap, .fete .end-sub { color: #c9b8ff; }
+.fete .end-card li b { color: #ffd23f; }
+.pk-wink { position: fixed; inset: 0; z-index: 7; max-width: none !important; display: grid; place-items: center; pointer-events: none; }
+.pk-wink-card { padding: 16px 26px; border-radius: 16px; background: rgba(11, 11, 36, .9); border: 2px solid #ff4fd8; box-shadow: 0 0 30px rgba(255, 79, 216, .6); text-align: center; animation: invIn .6s cubic-bezier(.2, 1.4, .4, 1); }
+.pk-wink.out { animation: fade .4s reverse forwards; }
+.pk-wink-t { font-family: var(--sc); font-weight: 900; font-size: 30px; color: #fff; text-shadow: 0 0 10px #ff4fd8; }
+.pk-wink-s { font-style: italic; font-size: 18px; color: #ff9be8; }
+.pk-s b { color: #0b0b24 !important; }
+.pk-wink { padding: 16px; }
+.pk-wink-card { max-width: min(88vw, 340px); }
+.pk-wink-t { font-size: 24px; line-height: 1.15; }
