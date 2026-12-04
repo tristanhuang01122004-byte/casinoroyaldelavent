@@ -1543,3 +1543,66 @@ body.in-intro { overflow: hidden; }
 .pk-wink { padding: 16px; }
 .pk-wink-card { max-width: min(88vw, 340px); }
 .pk-wink-t { font-size: 24px; line-height: 1.15; }
+
+/* ═════════════ Jour 10 : la Salle des coffres ═════════════ */
+.vt-teaser { text-align: center; }
+.vt-door-mini { position: relative; width: 74px; height: 74px; margin: 4px auto 10px; border-radius: 50%; background: radial-gradient(circle, #9aa3b0, #555c68 70%); border: 4px solid #2a2f38; transition: transform .6s; }
+.vt-door-mini i { position: absolute; inset: 22px; border-radius: 50%; border: 4px solid #2a2f38; }
+.vt-door-mini.open { transform: perspective(300px) rotateY(-55deg); transform-origin: left; }
+.vault {
+  color: #e8ecf2; gap: 7px;
+  background:
+    radial-gradient(50% 30% at 50% 0%, rgba(255, 230, 170, .22), transparent 70%),
+    repeating-linear-gradient(0deg, #262b33 0 3px, #2b3139 3px 6px),
+    #262b33;
+}
+.vault .room-bar button { color: #e8ecf2; border-color: #5a6270; background: rgba(20, 24, 30, .7); }
+.vault .pot-pill { color: #c9ced8; font-family: var(--sc); }
+.vt-title { text-align: center; font-family: var(--sc); font-weight: 900; font-size: 26px; letter-spacing: .08em; color: #f0d48a; text-shadow: 0 2px 0 #5a3d16; }
+.vault .howto-btn { color: #f0d48a; }
+.vt-stage { display: flex; flex-direction: column; gap: 10px; }
+.vt-locks { display: flex; justify-content: center; gap: 18px; }
+.vt-lock { width: 70px; display: flex; flex-direction: column; align-items: center; opacity: .45; }
+.vt-lock svg { width: 60px; }
+.vt-lock.cur { opacity: 1; transform: scale(1.15); }
+.vt-lock.open { opacity: 1; }
+.vt-lock.pop { animation: chipHit .4s 2; }
+.vt-lock small { font-family: var(--sc); font-weight: 800; color: #f0d48a; }
+.vt-msg { margin: 0; text-align: center; font-size: 17px; color: #d6dbe4; }
+.vt-msg b { color: #f0d48a; font-family: var(--sc); }
+.vt-keys { display: flex; justify-content: center; gap: 8px; flex-wrap: wrap; }
+.vt-key { width: 58px; padding: 6px 0 4px; border-radius: 10px; border: 1px solid #5a6270; background: rgba(20, 24, 30, .6); display: flex; flex-direction: column; align-items: center; gap: 2px; color: #d6dbe4; transition: transform .3s; }
+.vt-key svg { width: 22px; height: 54px; }
+.vt-key small { font-family: var(--sc); font-size: 12px; }
+.vt-key.no { opacity: .3; }
+.vt-key.turning { transform: translateY(-14px) rotate(90deg); border-color: #f0d48a; }
+.vt-key.shake { animation: shake .4s; }
+.vt-salary { margin: 0; text-align: center; color: #c9ced8; }
+.vt-salary b { color: #f0d48a; font-family: var(--sc); font-size: 20px; }
+.vt-done { display: flex; flex-direction: column; gap: 12px; }
+.vt-wheel-wrap { position: relative; width: min(64vw, calc(100dvh - 520px), 260px); min-width: 170px; aspect-ratio: 1; margin: 6px auto 0; }
+.vt-wheel { position: absolute; inset: 0; will-change: transform; filter: drop-shadow(0 8px 18px rgba(0, 0, 0, .5)); }
+.vt-wheel svg { width: 100%; height: 100%; }
+.vt-pointer { position: absolute; left: 50%; top: -16px; transform: translateX(-50%); font-size: 22px; color: #f0d48a; text-shadow: 0 2px 0 #000; }
+.vt-res { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%) scale(.3); opacity: 0; width: 34%; aspect-ratio: 1; border-radius: 50%; display: grid; place-items: center; background: #1a1d23; border: 3px solid #f0d48a; transition: transform .5s cubic-bezier(.2, 1.6, .4, 1), opacity .3s; }
+.vt-res.show { opacity: 1; transform: translate(-50%, -50%) scale(1); }
+.vt-res b { color: #fff !important; font-family: var(--sc); font-size: clamp(20px, 6vw, 28px); }
+.vt-res.big { background: #ffd23f; } .vt-res.big b { color: #2a1a00 !important; }
+.vt-bet { display: flex; flex-direction: column; gap: 6px; padding: 10px; border-radius: 12px; background: rgba(20, 24, 30, .8); border: 1px solid #5a6270; }
+.vault .chip-btn { background: #3a3f48; border: 2px dashed #f0d48a; width: 42px; height: 42px; }
+.vault .bet-val b { color: #fff; font-size: 30px; } .vault .bet-val small { color: #c9ced8; }
+.vt-chances { display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px; font-size: 12px; color: #c9ced8; text-align: center; }
+.vt-chances span { display: flex; flex-direction: column; }
+.vt-chances b { font-family: var(--sc); color: #fff; font-size: 14px; }
+.vault .lever { background: linear-gradient(180deg, #f0d48a, #c9a24a); color: #2a1a00; border-color: #5a3d16; animation: none !important; width: 100%; }
+.vault .lever.ghost { background: transparent; color: #c9ced8; border-color: #5a6270; }
+.vt-final { display: flex; flex-direction: column; gap: 14px; align-items: center; }
+.vt-door { width: min(66vw, 250px); aspect-ratio: 1; perspective: 700px; }
+.vt-door-in { position: relative; width: 100%; height: 100%; border-radius: 50%; background: radial-gradient(circle at 40% 35%, #b5bcc8, #6b7380 60%, #3a3f48); border: 8px solid #2a2f38; box-shadow: 0 14px 40px rgba(0, 0, 0, .6), inset 0 0 0 10px #8a93a0; transform-origin: left center; transition: transform 2s cubic-bezier(.5, 0, .2, 1); display: grid; place-items: center; }
+.vt-door.open .vt-door-in { transform: rotateY(-100deg); }
+.vt-dial { width: 56%; aspect-ratio: 1; border-radius: 50%; background: #1a1d23; border: 4px solid #c9ced8; display: grid; place-items: center; }
+.vt-dial span { font-family: var(--sc); font-weight: 900; font-size: clamp(18px, 6vw, 26px); color: #8ff0b4; letter-spacing: .05em; text-shadow: 0 0 8px rgba(143, 240, 180, .7); }
+.vt-dial.spin { animation: dialSpin .6s ease; }
+@keyframes dialSpin { 50% { transform: rotate(40deg); } }
+.vt-h { position: absolute; right: 12%; top: 50%; width: 14%; height: 6%; border-radius: 4px; background: #c9ced8; transform: translateY(-50%); }
+.vault .room-end { background: rgba(20, 24, 30, .88); }

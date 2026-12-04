@@ -11,6 +11,7 @@ import { d6 } from './blackjack.js';
 import { d7 } from './scratch.js';
 import { d8 } from './roulette.js';
 import { d9 } from './plinko.js';
+import { d10 } from './vault.js';
 import { ornament } from './ornaments.js';
 import { openSlotRoom, SYMBOLS } from './slot.js';
 
@@ -181,5 +182,6 @@ export const GAMES = {
   d7,
   d8,
   d9,
+  d10,
 };
 
