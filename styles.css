@@ -1850,3 +1850,66 @@ body.in-intro { overflow: hidden; }
 .wagon .end-cap, .wagon .end-sub { color: #e9cfa0; }
 .wagon .end-card li b { color: var(--br-hi); }
 .hl-m.bump { animation: bigBump .35s; }
+
+/* ═════════════ Jour 13 : le Bonneteau (rue de Paris la nuit) ═════════════ */
+.bn-teaser { text-align: center; }
+.bn-mini { display: flex; justify-content: center; gap: 10px; margin: 6px 0 12px; }
+.bn-mini i { width: 30px; height: 34px; background: #a3062a; clip-path: polygon(18% 0, 82% 0, 100% 100%, 0 100%); }
+
+.trottoir {
+  --kr: #c99a62; --kr-dk: #8a6234; --lamp: #ffd98a;
+  color: #f2ecff; gap: 6px;
+  background:
+    radial-gradient(40% 30% at 88% 12%, rgba(255, 217, 138, .3), transparent 70%),
+    linear-gradient(180deg, #0b1030 0%, #1a1d4a 45%, #2a2440 70%),
+    #0b1030;
+}
+.trottoir::before { content: ''; position: fixed; left: 0; right: 0; bottom: 0; height: 34%; z-index: -1; pointer-events: none;
+  background:
+    radial-gradient(circle at 50% 50%, rgba(255, 255, 255, .06) 0 40%, transparent 42%) 0 0 / 26px 18px,
+    linear-gradient(180deg, #2b2a35, #17161e); }
+.bn-sky { position: fixed !important; inset: 0 0 auto 0; height: 60%; z-index: -1; pointer-events: none; max-width: none !important; }
+.bn-moon { position: absolute; top: 9%; left: 12%; width: 34px; height: 34px; border-radius: 50%; background: #f4ecd2; box-shadow: 0 0 30px rgba(244, 236, 210, .5); }
+.bn-tower { position: absolute; bottom: 0; left: 6%; width: 64px; height: 150px; opacity: .9; }
+.bn-lamp { position: absolute; top: 8%; right: 8%; width: 14px; height: 18px; border-radius: 4px 4px 8px 8px; background: var(--lamp); box-shadow: 0 0 40px 18px rgba(255, 217, 138, .35); }
+.bn-lamp::after { content: ''; position: absolute; top: 18px; left: 5px; width: 4px; height: 400px; background: #0a0c18; }
+.trottoir .room-bar button { color: var(--lamp); border-color: #4a4a7a; background: rgba(11, 16, 48, .75); }
+.trottoir .pot-pill { color: #cfc8ef; font-family: var(--sc); }
+.trottoir .pot-pill b { color: #fff; }
+.bn-title { text-align: center; font-family: var(--sc); font-weight: 900; font-size: 30px; color: #fff; letter-spacing: .06em; text-shadow: 0 0 10px #ff4fa0, 0 0 22px rgba(255, 79, 160, .6); transform: rotate(-2deg); }
+.trottoir .howto-btn { color: var(--lamp); }
+.bn-box { position: relative; margin-top: 4px; padding: 10px 6px 8px; border-radius: 6px; background: linear-gradient(180deg, #d8aa70, var(--kr) 60%, #b98a52); border: 2px solid var(--kr-dk); box-shadow: 0 10px 0 #8a6234, 0 16px 24px rgba(0, 0, 0, .6); }
+.bn-box::before { content: ''; position: absolute; left: 10%; right: 10%; top: 50%; height: 1px; background: rgba(90, 60, 25, .35); }
+.bn-cups { position: relative; height: 150px; }
+.bn-cup { position: absolute; bottom: 6px; width: 84px; height: 96px; padding: 0; border: 0; background: none; transform: translate(-50%, 0); transition: transform .45s cubic-bezier(.3, 1.3, .5, 1), filter .3s; z-index: 2; -webkit-tap-highlight-color: transparent; }
+.bn-cup-svg { width: 100%; height: 100%; display: block; filter: drop-shadow(0 6px 4px rgba(0, 0, 0, .35)); }
+.bn-cup.up { transform: translate(-50%, -62px) rotate(-6deg); }
+.bn-cup.pick { filter: drop-shadow(0 0 10px #fff); }
+.bn-cup.right { filter: drop-shadow(0 0 16px #ffe39a) brightness(1.15); }
+.bn-cup.wrong { filter: grayscale(.7) brightness(.8); }
+.picking .bn-cup { animation: bnCall 1.1s ease-in-out infinite; }
+.picking .bn-cup:nth-of-type(3) { animation-delay: .2s; } .picking .bn-cup:nth-of-type(4) { animation-delay: .4s; }
+@keyframes bnCall { 50% { filter: drop-shadow(0 0 8px rgba(255, 255, 255, .8)); } }
+.bn-ball { position: absolute; bottom: 10px; width: 26px; height: 26px; margin-left: -13px; border-radius: 50%; background: radial-gradient(circle at 35% 30%, #fff, #ffd23f 30%, #c98a00 80%); box-shadow: 0 0 14px rgba(255, 210, 63, .8); opacity: 0; transition: opacity .2s; z-index: 1; }
+.bn-ball.show { opacity: 1; }
+.bn-scrawl { text-align: center; font-family: 'Comic Sans MS', 'Marker Felt', var(--serif); font-weight: 700; font-size: 16px; color: #3a1f06; transform: rotate(-1deg); }
+.bn-msg { text-align: center; min-height: 26px; margin-top: 8px; font-size: 18px; font-style: italic; color: #f2ecff; }
+.bn-msg b { font-style: normal; color: #fff; }
+.bn-panel { display: flex; flex-direction: column; gap: 8px; }
+.bn-bet { display: flex; flex-direction: column; gap: 8px; background: rgba(11, 16, 48, .85); border: 1px solid #4a4a7a; border-radius: 12px; padding: 10px; animation: btIn .4s ease; }
+.bn-cap { text-align: center; font-family: var(--sc); font-weight: 800; font-size: 15px; color: var(--lamp); }
+.bn-note { margin: 0; text-align: center; font-size: 15px; color: #cfc8ef; }
+.bn-note b { color: #fff; }
+.bn-live { display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 8px; border-radius: 10px; background: rgba(11, 16, 48, .85); border: 1px solid #4a4a7a; color: #cfc8ef; font-size: 15px; }
+.bn-live b { color: #fff; }
+.trottoir .chip-btn { background: #2a2470; border: 2px dashed var(--lamp); width: 42px; height: 42px; }
+.trottoir .bet-val b { color: #fff; font-size: 30px; }
+.trottoir .bet-val small { color: #cfc8ef; }
+.trottoir .lever { min-height: 54px; font-size: 21px; background: linear-gradient(180deg, #ff7ab8, #e0347f); color: #fff; border-color: #5a0f33; animation: none !important; }
+.trottoir .lever.ghost { background: transparent; color: #cfc8ef; border-color: #4a4a7a; font-size: 17px !important; }
+.trottoir .wh { background: #1a1d4a; border-color: #ff7ab8; color: #fff; }
+.trottoir .room-end { background: rgba(11, 16, 48, .9); }
+.trottoir .end-card { background: #14173d; border-color: #ff7ab8; }
+.trottoir .end-total { color: #fff; text-shadow: 0 0 20px rgba(255, 79, 160, .6); }
+.trottoir .end-cap, .trottoir .end-sub { color: #cfc8ef; }
+.trottoir .end-card li b { color: #ff9fcb; }
