@@ -24,8 +24,21 @@ function fresh() {
   return s;
 }
 function load() {
-  try { const s = JSON.parse(safeGet(localStorage, key())); if (s && s.v === 1) return s; } catch {}
+  try { const s = JSON.parse(safeGet(localStorage, key())); if (s && s.v === 1) return migrate(s); } catch {}
   return fresh();
+}
+// Baisse des prix (gros cadeau 50 → 25) : le cadeau n°9 déjà payé 50 est corrigé en silence.
+function migrate(s) {
+  if (s.mig9) return s;
+  s.mig9 = true;
+  const i = (s.ledger || []).findIndex((l) => l.day === 9 && l.amount === -50 && /achet/i.test(l.label));
+  if (i >= 0) {
+    s.ledger[i].amount = -25;
+    for (let k = i; k < s.ledger.length; k++) s.ledger[k].bal += 25;
+    s.balance += 25;
+  }
+  try { localStorage.setItem(key(), JSON.stringify(s)); } catch {}
+  return s;
 }
 function save() { if (!safeSet(localStorage, key(), JSON.stringify(S))) toast('Sauvegarde impossible sur cet appareil'); }
 
@@ -616,7 +629,7 @@ export const RULES = [
   {
     title: 'La caisse',
     html: `<p>Certains jours, ton cadeau est fermé à clé. Pour l'ouvrir, tu le paies à la caisse :</p>
-      <ul><li>petit cadeau : <b>10</b> jetons</li><li>cadeau moyen : <b>25</b> jetons</li><li>gros cadeau : <b>50</b> jetons</li></ul>
+      <ul><li>petit cadeau : <b>${CASE_SIZES.petite.price}</b> jetons</li><li>cadeau moyen : <b>${CASE_SIZES.moyenne.price}</b> jetons</li><li>gros cadeau : <b>${CASE_SIZES.grosse.price}</b> jetons</li></ul>
       <p>Tu ne sais pas ce qu'il y a dedans. Si tu ne paies pas, la croupière garde le cadeau.</p>`,
   },
   {

@@ -18,9 +18,9 @@ export const CONFIG = {
 };
 
 export const CASE_SIZES = {
-  petite:  { label: 'Petit cadeau', price: 10 },
-  moyenne: { label: 'Cadeau moyen', price: 25 },
-  grosse:  { label: 'Gros cadeau',  price: 50 },
+  petite:  { label: 'Petit cadeau', price: 5 },
+  moyenne: { label: 'Cadeau moyen', price: 15 },
+  grosse:  { label: 'Gros cadeau',  price: 25 },
 };
 
 // kind: 'gift' (cadeau offert) | 'case' (case payante) | 'final' (encaissement)
