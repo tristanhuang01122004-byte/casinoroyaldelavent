@@ -1616,3 +1616,33 @@ body.in-intro { overflow: hidden; }
 .vt-door.shake { animation: shake .45s; }
 .vt-pad .lever { width: 100%; }
 .vt-final .vt-door { width: min(56vw, 210px); }
+
+/* Jour 10 : le Fan-Tan (table chinoise) */
+.vault.fantan {
+  background:
+    radial-gradient(50% 25% at 20% 0%, rgba(255, 190, 90, .35), transparent 70%),
+    radial-gradient(50% 25% at 80% 0%, rgba(255, 190, 90, .3), transparent 70%),
+    repeating-linear-gradient(45deg, transparent 0 22px, rgba(255, 210, 120, .05) 22px 23px),
+    #6e0d12;
+  transition: background .6s;
+}
+.vault.fantan .vt-title { color: #ffd77a; text-shadow: 0 2px 0 #3a0508; }
+.ft-table { position: relative; width: min(84vw, 320px); height: clamp(150px, calc(100dvh - 560px), 210px); margin: 0 auto; border-radius: 50%; background: radial-gradient(ellipse at 50% 40%, #1f6b4a, #0f3a28 75%); border: 5px solid #d4a43a; box-shadow: inset 0 0 0 3px #6e0d12, 0 10px 26px rgba(0, 0, 0, .45); overflow: hidden; }
+.ft-beads i { position: absolute; left: var(--x); top: var(--y); width: 15px; height: 15px; border-radius: 50%; background: radial-gradient(circle at 35% 30%, #d9fff0, #4fd19a 55%, #1f7a55); filter: hue-rotate(var(--h)); box-shadow: 0 2px 3px rgba(0, 0, 0, .45); transition: transform .35s, opacity .35s; }
+.ft-beads i.gone { transform: translateY(-60px) scale(.4); opacity: 0; }
+.ft-beads i.final { animation: chipHit .5s 3; box-shadow: 0 0 12px #ffd77a; }
+.ft-bowl { position: absolute; left: 50%; top: 50%; width: 62%; height: 70%; transform: translate(-50%, -150%); border-radius: 50% 50% 46% 46%; background: radial-gradient(circle at 40% 30%, #ffe8a3, #c9962a 55%, #7a5414); box-shadow: 0 10px 20px rgba(0, 0, 0, .5); z-index: 2; transition: transform .8s cubic-bezier(.4, 1.3, .5, 1); }
+.ft-bowl.down { transform: translate(-50%, -50%); }
+.ft-bowl.up { transform: translate(-50%, -190%); }
+.ft-nums { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+.ft-n { height: 58px; border-radius: 12px; border: 2px solid #d4a43a; background: #3a0508; color: #ffd77a; font-family: var(--sc); font-weight: 900; font-size: 30px; }
+.ft-n.on { background: #ffd77a; color: #6e0d12; transform: scale(1.06); box-shadow: 0 0 16px rgba(255, 215, 122, .6); }
+.ft-sum { margin: 0; text-align: center; color: #ffe3b0; font-size: 15px; }
+.ft-sum b { color: #ffd77a; font-family: var(--sc); }
+.ft-big { font-size: 34px; color: #ffd77a !important; }
+.vault.fantan .vt-bet { background: rgba(58, 5, 8, .8); border-color: #d4a43a; }
+.vault.fantan .chip-btn { background: #6e0d12; border-color: #ffd77a; }
+.vault.fantan .lever { background: linear-gradient(180deg, #ffe08a, #d4a43a); color: #3a0508; border-color: #3a0508; }
+.vault.fantan .lever.ghost { background: transparent; color: #ffe3b0; border-color: #d4a43a; }
+.vault.fantan .lever:disabled { opacity: .45; }
+.vault.fantan .vt-msg { color: #ffe3b0; }

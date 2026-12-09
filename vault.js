@@ -1,4 +1,4 @@
-// Jour 10 : « La Salle des coffres » — 1. le Trousseau (salaire), 2. la Roue du coffre (table, 3 tours),
+// Jour 10 : « La Salle des coffres » — 1. le Trousseau (salaire), 2. le Fan-Tan (table chinoise, 3 parties),
 // 3. le coffre s'ouvre avec le code 1901 (19 janvier), puis « ouvre ton cadeau n°10 ».
 import { CONFIG } from './config.js';
 import { rain } from './app.js';
@@ -10,12 +10,7 @@ const LOCKS = 3, KEYS = 5, SPINS = 3;
 const PAY_TRY = [10, 7, 5, 3, 1];           // jetons selon l'essai où le cadenas s'ouvre
 const CODE = '1901';                        // 19 janvier
 const KEY_COLORS = ['#e0b04a', '#c0c7d1', '#d9824a', '#8fc9a4', '#b48ad9'];
-// Roue : chaque part a sa taille (= sa chance).
-const WEDGES = [
-  [0, 7], [1, 5], [0.5, 5], [0, 7], [2, 3.5], [0.5, 5], [0, 7], [1.5, 5], [10, 2], [0, 7],
-  [1, 5], [0.5, 5], [3, 3.5], [0, 7], [1.5, 5], [0.5, 5], [20, 0.5], [0, 7], [2, 3.5], [1, 5],
-];
-const CHANCES = [[20, 0.5], [10, 2], [3, 3.5], [2, 7], [1.5, 10], [1, 15], [0.5, 20], [0, 42]];
+const FT_ONE = 3.8, FT_TWO = 1.9;        // un chiffre / deux chiffres
 const fmtM = (m) => `×${String(m).replace('.', ',')}`;
 
 const RULES_KEYS = {
@@ -29,18 +24,18 @@ const RULES_KEYS = {
   ],
   example: '<p>Le 1er cadenas s\'ouvre au 2e essai → <b>+7 jetons</b>.</p><p>Si les 3 cadenas s\'ouvrent du premier coup → <b>+30 jetons</b>.</p>',
 };
-const RULES_WHEEL = {
-  title: 'La Roue du coffre',
+const RULES_FT = {
+  title: 'Le Fan-Tan',
   steps: [
-    'C\'est facultatif : tu peux jouer ou passer.',
-    'Tu choisis ta mise, puis tu fais tourner la roue.',
-    'Elle s\'arrête sur un <b>multiplicateur</b> : tu reçois <b>ta mise × ce chiffre</b>.',
-    '×0 = tu perds ta mise · ×1 = tu la récupères · ×20 = le jackpot.',
-    'Plus une part est grande sur la roue, plus elle a de chances de sortir.',
-    'Tu as <b>3 tours</b>, avec une mise à chaque fois.',
+    'C\'est un vieux jeu des casinos de Macao. Facultatif : tu peux jouer ou passer.',
+    'La croupière recouvre une poignée de <b>perles de jade</b> sous un bol. Personne ne sait combien il y en a.',
+    'Tu paries sur <b>1, 2, 3 ou 4</b>. Tu peux choisir <b>un seul chiffre</b> ou <b>deux chiffres</b>.',
+    'Elle soulève le bol et retire les perles <b>4 par 4</b>, jusqu\'à ce qu\'il en reste <b>1, 2, 3 ou 4</b>.',
+    'Si ce qui reste est un de tes chiffres, tu gagnes.',
+    'Tu as <b>3 parties</b>, avec une mise à chaque fois.',
   ],
-  example: '<p>Tu mises <b>10</b>. La roue s\'arrête sur <b>×2</b> → tu reçois <b>20 jetons</b>. Sur <b>×0</b> → tu perds tes 10.</p>',
-  extra: `<p><b>Les chances</b> : ${CHANCES.map(([m, p]) => `${fmtM(m)} → ${String(p).replace('.', ',')} %`).join(' · ')}.</p><p>« ×0 → 42 % » veut dire que sur 100 tours, la roue s'arrête sur ×0 environ 42 fois.</p>`,
+  example: '<p>Il y a 23 perles. On en retire 4, 4, 4, 4, 4… il en reste <b>3</b>.</p><p>Tu avais misé <b>10 sur le 3</b> → tu reçois <b>38 jetons</b>. Tu avais misé 10 sur <b>« 3 ou 4 »</b> → tu reçois <b>19 jetons</b>.</p>',
+  extra: '<p><b>Les gains</b> : un seul chiffre → mise ×3,8 · deux chiffres → mise ×1,9.</p><p><b>Les chances</b> : un chiffre → 25 % (environ 1 partie sur 4) · deux chiffres → 50 % (1 partie sur 2).</p>',
 };
 
 export const d10 = {
@@ -55,7 +50,7 @@ export const d10 = {
           const done = d.phase === 'done';
           el.innerHTML = `
             <div class="vt-teaser"><div class="vt-door-mini"><i></i></div>
-              <p class="lead">${done ? 'La salle des coffres est fermée pour aujourd\'hui.' : d.phase ? 'Les coffres t\'attendent toujours.' : 'Des clés, des cadenas, une roue… et un coffre qui ne s\'ouvre qu\'avec le bon code.'}</p></div>
+              <p class="lead">${done ? 'La salle des coffres est fermée pour aujourd\'hui.' : d.phase ? 'Les coffres t\'attendent toujours.' : 'Des clés, des cadenas, une table venue de Macao… et un coffre qui ne s\'ouvre qu\'avec le bon code.'}</p></div>
             <button class="btn gold block go">${done ? 'Continuer' : d.phase ? 'Retourner aux coffres' : 'Entrer dans la salle des coffres'}</button>`;
           el.querySelector('.go').onclick = () => {
             if (done) return api.complete();
@@ -114,7 +109,7 @@ function openVault({ api, onClose }) {
 
   function go() {
     if (!d.phase || d.phase === 'keys') return keys();
-    if (d.phase === 'wheel') return wheelBet();
+    if (d.phase === 'wheel') return ftBet();
     if (d.phase === 'vault') return vault();
     return vault(true);
   }
@@ -184,110 +179,115 @@ function openVault({ api, onClose }) {
       </div>`;
     q('.vt-next').onclick = () => {
       d.phase = 'wheel'; d.spins ||= []; api.save();
-      wheelBet();
-      if (!d.wheelRules) showHowTo(room, { ...RULES_WHEEL, button: 'J\'ai compris' }, () => { d.wheelRules = true; api.save(); });
+      ftBet();
+      if (!d.ftRules) showHowTo(room, { ...RULES_FT, button: 'J\'ai compris' }, () => { d.ftRules = true; api.save(); });
     };
   }
 
-  // ── 2. La Roue du coffre ──
-  function wheelSVG() {
-    let a = 0, out = '';
-    const tot = WEDGES.reduce((s, w) => s + w[1], 0);
-    WEDGES.forEach(([m, size]) => {
-      const a0 = a, a1 = a + (size / tot) * 360; a = a1;
-      const p = (deg, r) => { const t = (deg - 90) * Math.PI / 180; return `${(100 + r * Math.cos(t)).toFixed(2)} ${(100 + r * Math.sin(t)).toFixed(2)}`; };
-      const col = m === 20 ? '#ffd23f' : m === 10 ? '#e0563a' : m >= 2 ? '#3f8fd9' : m >= 1 ? '#5aa56a' : m > 0 ? '#7a8496' : '#2a2f38';
-      out += `<path d="M100 100 L ${p(a0, 92)} A 92 92 0 ${a1 - a0 > 180 ? 1 : 0} 1 ${p(a1, 92)} Z" fill="${col}" stroke="#c9ced8" stroke-width=".8"/>`;
-      const mid = (a0 + a1) / 2;
-      const [tx, ty] = p(mid, 70).split(' ');
-      if (size >= 2) out += `<text x="${tx}" y="${ty}" transform="rotate(${mid} ${tx} ${ty})" text-anchor="middle" dominant-baseline="central" font-size="${size >= 5 ? 11 : 9}" font-weight="900" fill="${m === 20 ? '#2a1a00' : '#fff'}">${m === 0 ? '0' : String(m).replace('.', ',')}</text>`;
-      else out += `<text x="${tx}" y="${ty}" transform="rotate(${mid} ${tx} ${ty})" text-anchor="middle" dominant-baseline="central" font-size="8" fill="#2a1a00">★</text>`;
-    });
-    return `<svg viewBox="0 0 200 200"><circle cx="100" cy="100" r="98" fill="#555c68" stroke="#c9ced8" stroke-width="3"/>${out}
-      <circle cx="100" cy="100" r="30" fill="#3a3f48" stroke="#c9ced8" stroke-width="3"/>${Array.from({ length: 12 }, (_, i) => `<line x1="100" y1="74" x2="100" y2="80" stroke="#c9ced8" stroke-width="2" transform="rotate(${i * 30} 100 100)"/>`).join('')}
-      <circle cx="100" cy="100" r="8" fill="#c9ced8"/></svg>`;
-  }
-  let wheelAngle = 0;
-  function wheelBet() {
-    rules = RULES_WHEEL;
+  // ── 2. Le Fan-Tan ──
+  const ftLabel = (r) => `Jour 10 : Fan-Tan, il reste ${r.rest}`;
+  function ftBet() {
+    rules = RULES_FT;
     d.spins ||= [];
-    if (d.spins.length >= SPINS) { d.phase = 'vault'; api.save(); return vault(); }
-    step(`Roue · tour ${d.spins.length + 1} / ${SPINS}`);
+    room.classList.add('fantan');
+    q('.vt-title').textContent = '福 Le Fan-Tan 福';
+    if (d.spins.length >= SPINS) { room.classList.remove('fantan'); d.phase = 'vault'; api.save(); return vault(); }
+    step(`Fan-Tan · partie ${d.spins.length + 1} / ${SPINS}`);
     const max = Math.floor(api.balance() * CONFIG.tableMaxShare);
     d.pick = Math.max(1, Math.min(max, d.pick || 5));
+    d.nums ||= [];
     const last = d.spins[d.spins.length - 1];
+    const mult = d.nums.length === 2 ? FT_TWO : FT_ONE;
     stage.innerHTML = `
-      <div class="vt-wheel-wrap"><div class="vt-wheel" style="transform:rotate(${wheelAngle}deg)">${wheelSVG()}</div><div class="vt-pointer">▼</div><div class="vt-res"></div></div>
-      <p class="vt-msg">${last ? `Tour précédent : <b>${fmtM(last.m)}</b> (${last.ret - last.bet >= 0 ? '+' : ''}${last.ret - last.bet}).` : 'Mise, puis fais tourner la roue. Facultatif.'}</p>
-      <div class="vt-bet">
+      <div class="ft-table"><div class="ft-bowl"></div><div class="ft-beads"></div></div>
+      <p class="vt-msg">${last ? `Partie précédente : il restait <b>${last.rest}</b> (${last.ret - last.bet >= 0 ? '+' : ''}${last.ret - last.bet}).` : 'Choisis 1 ou 2 chiffres, ta mise, puis on soulève le bol.'}</p>
+      <div class="vt-bet ft-bet">
+        <div class="ft-nums">${[1, 2, 3, 4].map((n) => `<button class="ft-n ${d.nums.includes(n) ? 'on' : ''}" data-n="${n}">${n}</button>`).join('')}</div>
+        <p class="ft-sum">${!d.nums.length ? 'Touche 1 ou 2 chiffres.' : d.nums.length === 1 ? `Un chiffre : <b>×3,8</b> · 25 % de chances` : `Deux chiffres : <b>×1,9</b> · 50 % de chances`}</p>
         ${max < 1 ? `<p class="vt-msg">Pas assez de jetons pour miser.</p>${api.isTest() ? '<button class="lever test-add">+100 jetons (test)</button>' : ''}` : `
         <div class="bet-row">
           <button class="chip-btn" data-v="-5">−5</button><button class="chip-btn" data-v="-1">−1</button>
           <div class="bet-val"><b>${d.pick}</b><small>mise · max ${max}</small></div>
           <button class="chip-btn" data-v="1">+1</button><button class="chip-btn" data-v="5">+5</button>
         </div>
-        <div class="vt-chances">${CHANCES.map(([m, p]) => `<span><b>${fmtM(m)}</b>${String(p).replace('.', ',')} %</span>`).join('')}</div>
-        <button class="lever spin">Faire tourner (${d.pick} jetons)</button>`}
-        <button class="lever ghost skip">${d.spins.length ? 'Arrêter la roue' : 'Passer la roue'}</button>
+        <button class="lever spin" ${d.nums.length ? '' : 'disabled'}>${d.nums.length ? `Soulever le bol · si tu gagnes : ${Math.floor(d.pick * mult)} jetons` : 'Choisis tes chiffres'}</button>`}
+        <button class="lever ghost skip">${d.spins.length ? 'Arrêter le Fan-Tan' : 'Passer le Fan-Tan'}</button>
       </div>`;
-    stage.querySelectorAll('.chip-btn').forEach((b) => b.onclick = () => { d.pick = Math.min(max, Math.max(1, d.pick + +b.dataset.v)); tone(1200, 0.04, { vol: 0.05 }); wheelBet(); });
-    stage.querySelector('.test-add')?.addEventListener('click', () => { api.credit(100, 'Test : jetons ajoutés'); api.refresh(); wheelBet(); });
-    stage.querySelector('.spin')?.addEventListener('click', spin);
-    stage.querySelector('.skip').onclick = () => { d.phase = 'vault'; api.save(); vault(); };
+    stage.querySelectorAll('.ft-n').forEach((b) => b.onclick = () => {
+      const n = +b.dataset.n;
+      if (d.nums.includes(n)) d.nums = d.nums.filter((x) => x !== n);
+      else d.nums = [...d.nums, n].slice(-2);
+      tone(880, 0.06, { type: 'triangle', vol: 0.07 }); ftBet();
+    });
+    stage.querySelectorAll('.chip-btn').forEach((b) => b.onclick = () => { d.pick = Math.min(max, Math.max(1, d.pick + +b.dataset.v)); tone(1200, 0.04, { vol: 0.05 }); ftBet(); });
+    stage.querySelector('.test-add')?.addEventListener('click', () => { api.credit(100, 'Test : jetons ajoutés'); api.refresh(); ftBet(); });
+    stage.querySelector('.spin')?.addEventListener('click', ftPlay);
+    stage.querySelector('.skip').onclick = () => { room.classList.remove('fantan'); d.phase = 'vault'; api.save(); vault(); };
   }
-  function spin() {
-    if (busy) return;
+  function ftPlay() {
+    if (busy || !d.nums.length) return;
     const max = Math.floor(api.balance() * CONFIG.tableMaxShare);
-    if (max < 1) return wheelBet();
+    if (max < 1) return ftBet();
     busy = true;
     const bet = Math.max(1, Math.min(max, d.pick));
-    // Tirage pondéré par la taille des parts.
-    const tot = WEDGES.reduce((s, w) => s + w[1], 0);
-    let u = api.rand() * tot, idx = 0;
-    while (u >= WEDGES[idx][1]) { u -= WEDGES[idx][1]; idx++; }
-    const m = WEDGES[idx][0];
-    const r = { bet, idx, m, ret: Math.floor(bet * m), paid: false };
+    const nums = [...d.nums];
+    const total = 17 + api.randInt(28);          // entre 17 et 44 perles
+    const rest = ((total - 1) % 4) + 1;
+    const mult = nums.length === 2 ? FT_TWO : FT_ONE;
+    const ret = nums.includes(rest) ? Math.floor(bet * mult) : 0;
+    const r = { bet, nums, total, rest, ret, paid: false };
     d.spins.push(r);
-    api.debit(bet, `Jour 10 : roue du coffre, tour ${d.spins.length} : mise de ${bet}`, api.n);
+    api.debit(bet, `Jour 10 : Fan-Tan, partie ${d.spins.length} : ${bet} sur ${nums.join(' ou ')}`, api.n);
     api.save(); api.refresh();
-    stage.querySelector('.vt-bet').innerHTML = `<div class="vt-msg">Mise : <b>${bet}</b> · la roue tourne…</div>`;
-    // Angle de la part (centre + petit décalage) amené sous le pointeur.
-    let start = 0; for (let i = 0; i < idx; i++) start += WEDGES[i][1];
-    const center = ((start + WEDGES[idx][1] * (0.2 + 0.6 * api.rand())) / tot) * 360;
-    const target = Math.ceil(wheelAngle / 360) * 360 + 6 * 360 + (360 - center);
-    const wh = stage.querySelector('.vt-wheel');
-    const t0 = performance.now(), DUR = 6500, from = wheelAngle;
-    let lastTick = 0, lastA = from;
-    const frame = (now) => {
-      if (closed) return;
-      const k = Math.min(1, (now - t0) / DUR);
-      const e = 1 - Math.pow(1 - k, 4);
-      const a = from + (target - from) * e;
-      wh.style.transform = `rotate(${a}deg)`;
-      if (a - lastA > 18 && now - lastTick > 40) { lastA = a; lastTick = now; tone(1500, 0.02, { vol: 0.03 + 0.05 * k }); }
-      if (k < 1) requestAnimationFrame(frame); else { wheelAngle = target % 360; land(r); }
-    };
-    requestAnimationFrame(frame);
+    stage.querySelector('.ft-bet').innerHTML = `<div class="vt-msg">Ton pari : <b>${bet}</b> sur <b>${nums.join(' ou ')}</b></div>`;
+    const msg = stage.querySelector('.vt-msg');
+    msg.innerHTML = 'La croupière recouvre une poignée de perles…';
+    const beadsEl = stage.querySelector('.ft-beads');
+    const bowl = stage.querySelector('.ft-bowl');
+    // Les perles, dispersées sur la table.
+    beadsEl.innerHTML = Array.from({ length: total }, (_, i) => `<i style="--x:${(8 + ((i * 37) % 84)).toFixed(1)}%;--y:${(14 + ((i * 53) % 70)).toFixed(1)}%;--h:${(i * 23) % 40}deg"></i>`).join('');
+    bowl.classList.add('down');
+    tone(140, 0.3, { type: 'triangle', vol: 0.15 });
+    later(() => { bowl.classList.remove('down'); bowl.classList.add('up'); msg.innerHTML = `Le bol se soulève… <b>${total}</b> perles. On les retire 4 par 4.`; gong(0.6); }, 1600);
+    // Retrait 4 par 4, de plus en plus lent.
+    const groups = Math.floor((total - 1) / 4);
+    const beads = () => [...beadsEl.querySelectorAll('i:not(.gone)')];
+    let t = 3000;
+    for (let g = 0; g < groups; g++) {
+      const left = groups - g;
+      const pause = left <= 2 ? 1100 : left <= 4 ? 650 : 330;
+      later(() => {
+        beads().slice(0, 4).forEach((b) => b.classList.add('gone'));
+        tone(1800 + Math.random() * 300, 0.04, { vol: 0.05 }); tone(1400, 0.04, { vol: 0.04, delay: 0.05 });
+        const n = total - 4 * (g + 1);
+        msg.innerHTML = n <= 8 ? `Il en reste <b>${n}</b>…` : `Il reste ${n} perles…`;
+        if (left <= 2) api.haptic(15);
+      }, t);
+      t += pause;
+    }
+    later(() => ftResult(r), t + 600);
   }
-  function land(r) {
-    if (r.paid === false) { r.paid = true; if (r.ret) api.credit(r.ret, `Jour 10 : roue du coffre, ${fmtM(r.m)}`, api.n); }
+  function gong(vol = 1) { tone(98, 2.4, { type: 'sine', vol: 0.25 * vol }); tone(196, 1.8, { type: 'sine', vol: 0.08 * vol }); tone(293, 1.2, { type: 'triangle', vol: 0.04 * vol }); }
+  function ftResult(r) {
+    if (r.paid === false) { r.paid = true; if (r.ret) api.credit(r.ret, ftLabel(r), api.n); }
     d.net = d.spins.reduce((a, s) => a + s.ret - s.bet, 0);
     api.save(); api.refresh();
-    const res = stage.querySelector('.vt-res');
-    res.innerHTML = `<b>${fmtM(r.m)}</b>`; res.className = `vt-res show ${r.m >= 10 ? 'big' : ''}`;
+    stage.querySelectorAll('.ft-beads i:not(.gone)').forEach((b) => b.classList.add('final'));
+    const msg = stage.querySelector('.vt-msg');
     const profit = r.ret - r.bet;
-    stage.querySelector('.vt-msg').innerHTML = `La roue s'arrête sur <b>${fmtM(r.m)}</b> ! ${r.ret ? `Tu reçois <b>${r.ret} jetons</b> (${profit >= 0 ? '+' : ''}${profit}).` : 'Ta mise est perdue.'}`;
-    const wr = stage.querySelector('.vt-wheel-wrap').getBoundingClientRect();
-    if (r.m >= 2) { sfx.win(r.m >= 10); api.haptic([25, 40, 25]); fx.emit(wr.left + wr.width / 2, wr.top + wr.height / 2, r.m >= 10 ? 180 : 80, { speed: 9 }); if (r.m >= 10) { room.classList.add('flash'); later(() => room.classList.remove('flash'), 700); } }
-    else if (r.m === 0) { sfx.lose(); api.haptic([60, 40, 60]); }
-    else tone(880, 0.15, { type: 'triangle', vol: 0.1 });
+    msg.innerHTML = `Il reste <b class="ft-big">${r.rest}</b> ! ${r.ret ? `Tu reçois <b>${r.ret} jetons</b> (${profit >= 0 ? '+' : ''}${profit}).` : 'Ta mise est perdue.'}`;
+    gong();
+    if (r.ret) { sfx.win(r.nums.length === 1); api.haptic([25, 40, 25]); const tr = stage.querySelector('.ft-table').getBoundingClientRect(); fx.emit(tr.left + tr.width / 2, tr.top + tr.height / 2, r.nums.length === 1 ? 140 : 70, { speed: 8 }); }
+    else { sfx.lose(); api.haptic([60, 40, 60]); }
     busy = false;
-    stage.querySelector('.vt-bet').innerHTML = `<button class="lever next">${d.spins.length < SPINS ? `Tour suivant (${d.spins.length + 1} / ${SPINS})` : 'Aller au coffre'}</button>`;
-    stage.querySelector('.next').onclick = wheelBet;
+    stage.querySelector('.ft-bet').innerHTML = `<button class="lever next">${d.spins.length < SPINS ? `Partie suivante (${d.spins.length + 1} / ${SPINS})` : 'Aller au coffre'}</button>`;
+    stage.querySelector('.next').onclick = ftBet;
   }
 
   // ── 3. Le coffre : code 1901 ──
   function vault(already) {
+    room.classList.remove('fantan');
+    q('.vt-title').textContent = 'La Salle des coffres';
     d.phase = 'vault'; api.save();
     step('Le grand coffre');
     stage.innerHTML = `
@@ -353,7 +353,7 @@ function openVault({ api, onClose }) {
 
   function close(finished = false) {
     if (closed) return;
-    (d.spins || []).forEach((r) => { if (r.paid === false) { r.paid = true; if (r.ret) api.credit(r.ret, `Jour 10 : roue du coffre, ${fmtM(r.m)}`, api.n); } });
+    (d.spins || []).forEach((r) => { if (r.paid === false) { r.paid = true; if (r.ret) api.credit(r.ret, ftLabel(r), api.n); } });
     d.net = (d.spins || []).reduce((a, s) => a + s.ret - s.bet, 0);
     api.save();
     closed = true;
@@ -377,7 +377,7 @@ function openVault({ api, onClose }) {
     e.target.textContent = sound.on ? '♪ on' : '♪ off';
     document.querySelector('#snd')?.classList.toggle('off', !sound.on);
   };
-  (d.spins || []).forEach((r) => { if (r.paid === false) { r.paid = true; if (r.ret) api.credit(r.ret, `Jour 10 : roue du coffre, ${fmtM(r.m)}`, api.n); api.save(); } });
+  (d.spins || []).forEach((r) => { if (r.paid === false) { r.paid = true; if (r.ret) api.credit(r.ret, ftLabel(r), api.n); api.save(); } });
   go();
   if (!d.rulesSeen && (!d.phase || d.phase === 'keys')) showHowTo(room, { ...RULES_KEYS, button: 'J\'ai compris, je joue' }, () => { d.rulesSeen = true; api.save(); });
 }
