@@ -293,34 +293,67 @@ function openVault({ api, onClose }) {
     stage.innerHTML = `
       <div class="vt-final">
         <div class="vt-door"><div class="vt-door-in"><div class="vt-dial"><span>${already ? CODE.split('').join(' ') : '_ _ _ _'}</span></div><i class="vt-h"></i></div></div>
-        <p class="vt-msg vt-code-msg">${already ? 'Le coffre est ouvert.' : 'Un dernier coffre. Il ne s\'ouvre qu\'avec <b>un code à 4 chiffres</b>…'}</p>
-        <button class="lever vt-compose">${already ? 'Sortir de la salle' : 'Composer le code'}</button>
+        <p class="vt-msg vt-code-msg">${already ? 'Le coffre est ouvert.' : 'Un dernier coffre. Il ne s\'ouvre qu\'avec <b>un code à 4 chiffres</b>… à toi de le trouver.'}</p>
+        <button class="lever vt-compose">${already ? 'Sortir de la salle' : 'Entrer le code'}</button>
       </div>`;
     if (already) { stage.querySelector('.vt-door').classList.add('open'); q('.vt-compose').onclick = () => close(true); return; }
-    q('.vt-compose').onclick = (e) => {
-      e.currentTarget.disabled = true;
+    // Il tape lui-même le code, avec des indices de plus en plus clairs.
+    const HINTS = [
+      'Indice : une date à 4 chiffres (le jour, puis le mois).',
+      'Indice : le jour où tout a commencé entre vous.',
+      'Indice : un jour de janvier…',
+      'Dernier indice : le <b>19</b> janvier → <b>19</b> puis <b>01</b>.',
+    ];
+    q('.vt-compose').onclick = () => {
+      let typed = '';
+      d.codeTries ||= 0;
+      const pad = document.createElement('div');
+      pad.className = 'vt-pad';
+      pad.innerHTML = `
+        <p class="vt-hint">${HINTS[Math.min(d.codeTries, HINTS.length - 1)]}</p>
+        <div class="vt-keys-pad">${[1, 2, 3, 4, 5, 6, 7, 8, 9, '⌫', 0, '✓'].map((k) => `<button class="vt-pk" data-k="${k}">${k}</button>`).join('')}</div>`;
+      q('.vt-compose').replaceWith(pad);
       const dial = stage.querySelector('.vt-dial span');
-      const shown = ['_', '_', '_', '_'];
-      CODE.split('').forEach((c, i) => later(() => {
-        shown[i] = c; dial.textContent = shown.join(' ');
-        tone(700 + i * 120, 0.08, { type: 'square', vol: 0.08 }); api.haptic(15);
+      const show = () => { dial.textContent = (typed + '____').slice(0, 4).split('').join(' '); };
+      show();
+      pad.querySelectorAll('.vt-pk').forEach((b) => b.onclick = () => {
+        const k = b.dataset.k;
+        if (k === '⌫') { typed = typed.slice(0, -1); tone(500, 0.04, { vol: 0.05 }); return show(); }
+        if (k === '✓') return check();
+        if (typed.length >= 4) return;
+        typed += k;
+        tone(700 + typed.length * 120, 0.06, { type: 'square', vol: 0.07 }); api.haptic(10);
         stage.querySelector('.vt-dial').classList.remove('spin'); void stage.offsetWidth; stage.querySelector('.vt-dial').classList.add('spin');
-      }, 600 + i * 900));
-      later(() => {
+        show();
+        if (typed.length === 4) later(check, 350);
+      });
+      function check() {
+        if (typed.length < 4) return;
+        if (typed !== CODE) {
+          d.codeTries++; api.save();
+          tone(110, 0.4, { type: 'square', vol: 0.15 }); api.haptic([60, 40, 60]);
+          stage.querySelector('.vt-door').classList.remove('shake'); void stage.offsetWidth; stage.querySelector('.vt-door').classList.add('shake');
+          stage.querySelector('.vt-code-msg').innerHTML = `<b>${typed.split('').join(' ')}</b> : mauvais code. Le coffre reste fermé.`;
+          pad.querySelector('.vt-hint').innerHTML = HINTS[Math.min(d.codeTries, HINTS.length - 1)];
+          typed = ''; later(show, 700);
+          return;
+        }
+        pad.querySelectorAll('.vt-pk').forEach((x) => { x.disabled = true; });
         stage.querySelector('.vt-code-msg').innerHTML = '<b>1 9 0 1</b>… le 19 janvier.';
         tone(120, 0.6, { type: 'sawtooth', vol: 0.15, slide: 0.6 });
         api.haptic([30, 60, 30, 60, 120]);
-      }, 600 + 4 * 900);
-      later(() => {
-        stage.querySelector('.vt-door').classList.add('open');
-        sfx.win(true);
-        room.classList.add('flash'); later(() => room.classList.remove('flash'), 800);
-        const r = stage.querySelector('.vt-door').getBoundingClientRect();
-        for (let k = 0; k < 5; k++) later(() => fx.emit(r.left + r.width / 2, r.top + r.height / 2, 90, { speed: 9 }), k * 220);
-        stage.querySelector('.vt-code-msg').innerHTML = 'Le coffre s\'ouvre… Tu as trouvé la bonne clé.';
-        d.phase = 'done'; api.save();
-        const b = q('.vt-compose'); b.disabled = false; b.textContent = 'Sortir de la salle'; b.onclick = () => close(true);
-      }, 600 + 4 * 900 + 1800);
+        later(() => {
+          stage.querySelector('.vt-door').classList.add('open');
+          sfx.win(true);
+          room.classList.add('flash'); later(() => room.classList.remove('flash'), 800);
+          const r = stage.querySelector('.vt-door').getBoundingClientRect();
+          for (let k = 0; k < 5; k++) later(() => fx.emit(r.left + r.width / 2, r.top + r.height / 2, 90, { speed: 9 }), k * 220);
+          stage.querySelector('.vt-code-msg').innerHTML = 'Le coffre s\'ouvre… Tu as trouvé la bonne clé.';
+          d.phase = 'done'; api.save();
+          pad.innerHTML = '<button class="lever vt-out">Sortir de la salle</button>';
+          pad.querySelector('.vt-out').onclick = () => close(true);
+        }, 1600);
+      }
     };
   }
 
