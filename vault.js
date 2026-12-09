@@ -304,6 +304,7 @@ function openVault({ api, onClose }) {
       const pad = document.createElement('div');
       pad.className = 'vt-pad';
       pad.innerHTML = `
+        <p class="vt-hint" ${d.codeTries >= 5 ? '' : 'hidden'}>Indice : une date à ne pas oublier.</p>
         <div class="vt-keys-pad">${[1, 2, 3, 4, 5, 6, 7, 8, 9, '⌫', 0, '✓'].map((k) => `<button class="vt-pk" data-k="${k}">${k}</button>`).join('')}</div>`;
       q('.vt-compose').replaceWith(pad);
       const dial = stage.querySelector('.vt-dial span');
@@ -327,6 +328,7 @@ function openVault({ api, onClose }) {
           tone(110, 0.4, { type: 'square', vol: 0.15 }); api.haptic([60, 40, 60]);
           stage.querySelector('.vt-door').classList.remove('shake'); void stage.offsetWidth; stage.querySelector('.vt-door').classList.add('shake');
           stage.querySelector('.vt-code-msg').innerHTML = `<b>${typed.split('').join(' ')}</b> : mauvais code. Le coffre reste fermé.`;
+          if (d.codeTries >= 5) pad.querySelector('.vt-hint').hidden = false;
           typed = ''; later(show, 700);
           return;
         }
