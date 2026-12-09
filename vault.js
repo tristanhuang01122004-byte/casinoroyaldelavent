@@ -297,20 +297,13 @@ function openVault({ api, onClose }) {
         <button class="lever vt-compose">${already ? 'Sortir de la salle' : 'Entrer le code'}</button>
       </div>`;
     if (already) { stage.querySelector('.vt-door').classList.add('open'); q('.vt-compose').onclick = () => close(true); return; }
-    // Il tape lui-même le code, avec des indices de plus en plus clairs.
-    const HINTS = [
-      'Indice : une date à 4 chiffres (le jour, puis le mois).',
-      'Indice : le jour où tout a commencé entre vous.',
-      'Indice : un jour de janvier…',
-      'Dernier indice : le <b>19</b> janvier → <b>19</b> puis <b>01</b>.',
-    ];
+    // Il tape lui-même le code, sans indice.
     q('.vt-compose').onclick = () => {
       let typed = '';
       d.codeTries ||= 0;
       const pad = document.createElement('div');
       pad.className = 'vt-pad';
       pad.innerHTML = `
-        <p class="vt-hint">${HINTS[Math.min(d.codeTries, HINTS.length - 1)]}</p>
         <div class="vt-keys-pad">${[1, 2, 3, 4, 5, 6, 7, 8, 9, '⌫', 0, '✓'].map((k) => `<button class="vt-pk" data-k="${k}">${k}</button>`).join('')}</div>`;
       q('.vt-compose').replaceWith(pad);
       const dial = stage.querySelector('.vt-dial span');
@@ -334,7 +327,6 @@ function openVault({ api, onClose }) {
           tone(110, 0.4, { type: 'square', vol: 0.15 }); api.haptic([60, 40, 60]);
           stage.querySelector('.vt-door').classList.remove('shake'); void stage.offsetWidth; stage.querySelector('.vt-door').classList.add('shake');
           stage.querySelector('.vt-code-msg').innerHTML = `<b>${typed.split('').join(' ')}</b> : mauvais code. Le coffre reste fermé.`;
-          pad.querySelector('.vt-hint').innerHTML = HINTS[Math.min(d.codeTries, HINTS.length - 1)];
           typed = ''; later(show, 700);
           return;
         }
