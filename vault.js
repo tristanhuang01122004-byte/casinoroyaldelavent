@@ -50,7 +50,7 @@ export const d10 = {
           const done = d.phase === 'done';
           el.innerHTML = `
             <div class="vt-teaser"><div class="vt-door-mini"><i></i></div>
-              <p class="lead">${done ? 'La salle des coffres est fermée pour aujourd\'hui.' : d.phase ? 'Les coffres t\'attendent toujours.' : 'Des clés, des cadenas, une table venue de Macao… et un coffre qui ne s\'ouvre qu\'avec le bon code.'}</p></div>
+              <p class="lead">${done ? 'La salle des coffres est fermée pour aujourd\'hui.' : d.phase ? 'Les coffres t\'attendent toujours.' : 'Des clés, des cadenas… et une table venue de Macao.'}</p></div>
             <button class="btn gold block go">${done ? 'Continuer' : d.phase ? 'Retourner aux coffres' : 'Entrer dans la salle des coffres'}</button>`;
           el.querySelector('.go').onclick = () => {
             if (done) return api.complete();
@@ -110,8 +110,7 @@ function openVault({ api, onClose }) {
   function go() {
     if (!d.phase || d.phase === 'keys') return keys();
     if (d.phase === 'wheel') return ftBet();
-    if (d.phase === 'vault') return vault();
-    return vault(true);
+    return finish();
   }
 
   // ── 1. Le Trousseau ──
@@ -191,7 +190,7 @@ function openVault({ api, onClose }) {
     d.spins ||= [];
     room.classList.add('fantan');
     q('.vt-title').textContent = '福 Le Fan-Tan 福';
-    if (d.spins.length >= SPINS) { room.classList.remove('fantan'); d.phase = 'vault'; api.save(); return vault(); }
+    if (d.spins.length >= SPINS) return finish();
     step(`Fan-Tan · partie ${d.spins.length + 1} / ${SPINS}`);
     const max = Math.floor(api.balance() * CONFIG.tableMaxShare);
     d.pick = Math.max(1, Math.min(max, d.pick || 5));
@@ -222,7 +221,7 @@ function openVault({ api, onClose }) {
     stage.querySelectorAll('.chip-btn').forEach((b) => b.onclick = () => { d.pick = Math.min(max, Math.max(1, d.pick + +b.dataset.v)); tone(1200, 0.04, { vol: 0.05 }); ftBet(); });
     stage.querySelector('.test-add')?.addEventListener('click', () => { api.credit(100, 'Test : jetons ajoutés'); api.refresh(); ftBet(); });
     stage.querySelector('.spin')?.addEventListener('click', ftPlay);
-    stage.querySelector('.skip').onclick = () => { room.classList.remove('fantan'); d.phase = 'vault'; api.save(); vault(); };
+    stage.querySelector('.skip').onclick = () => finish();
   }
   function ftPlay() {
     if (busy || !d.nums.length) return;
@@ -284,7 +283,26 @@ function openVault({ api, onClose }) {
     stage.querySelector('.next').onclick = ftBet;
   }
 
-  // ── 3. Le coffre : code 1901 ──
+  // ── Fin de la salle (le grand coffre « 1901 » est gardé pour le jour 14) ──
+  function finish() {
+    room.classList.remove('fantan');
+    q('.vt-title').textContent = 'La Salle des coffres';
+    d.phase = 'done';
+    d.net = (d.spins || []).reduce((a, s) => a + s.ret - s.bet, 0);
+    api.save(); api.refresh();
+    step('Bilan');
+    const total = (d.salary || 0) + d.net;
+    stage.innerHTML = `
+      <div class="vt-done">
+        <div class="vt-locks">${Array.from({ length: LOCKS }, () => `<div class="vt-lock open">${lockSVG(true)}</div>`).join('')}</div>
+        <p class="vt-msg">Trousseau : <b>+${d.salary || 0}</b> · Fan-Tan : <b>${d.net >= 0 ? '+' : ''}${d.net}</b></p>
+        <p class="vt-msg">Aujourd'hui : <b>${total >= 0 ? '+' : ''}${total} jetons</b>.</p>
+        <button class="lever vt-out">Sortir de la salle</button>
+      </div>`;
+    stage.querySelector('.vt-out').onclick = () => close(true);
+  }
+
+  // ── (non utilisé ici) Le coffre : code 1901 ──
   function vault(already) {
     room.classList.remove('fantan');
     q('.vt-title').textContent = 'La Salle des coffres';
