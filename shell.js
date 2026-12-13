@@ -279,7 +279,7 @@ function openTrottoir({ api, onClose }) {
         <div class="end-total">${d.net > 0 ? '+' : ''}${d.net}</div>
         <div class="end-sub">jetons sur les 3 manches</div>
         <ul>${d.rounds.map((r, i) => `<li><span>Manche ${i + 1}</span><span>${r.skipped ? '—' : r.win ? `trouvée ${fmt(r.mult)}` : 'ratée'}</span><b>${r.skipped ? '' : `${r.ret - r.bet >= 0 ? '+' : ''}${r.ret - r.bet}`}</b></li>`).join('')}</ul>
-        <p>${d.rounds.every((r) => r.win) ? `${DEALER} range son carton : « Trois sur trois… t'as des yeux de chat, toi. »` : `${DEALER} range son carton : « Reviens quand tu veux, chef. »`}</p>
+        <p>${d.rounds.every((r) => r.win) ? `${DEALER} range son carton : « Trois sur trois bébé ! T'as des yeux de lynx, mon chaton. »` : `${DEALER} range son carton : « Reviens quand tu veux, chef. »`}</p>
         <button class="lever end-btn">Quitter la rue</button>
       </div>`;
     room.append(end);
