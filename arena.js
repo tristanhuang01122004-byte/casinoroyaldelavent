@@ -21,7 +21,7 @@ const CHAMPS = [
   { name: 'Le Barde', icon: '🎻', p: 0.08, mult: 11.5 },
 ];
 // Le quiz du salaire (réponses encodées : le code est public).
-const QDATA = 'W3sicSI6ICJDb21tZW50IHMnYXBwZWxsZSBsZSBkcmFnb24gcXVpIGFwcGFyYcOudCBxdWFuZCB1bmUgw6lxdWlwZSBhIG9idGVudSBsJ8OibWUgZHUgZHJhZ29uLCBldCBkb250IGxlIGJ1ZmYgZXjDqWN1dGUgbGVzIGVubmVtaXMgcHJlc3F1ZSBtb3J0cyA/IiwgInJpZ2h0IjogIkxlIGRyYWdvbiBhbmNlc3RyYWwgKEVsZGVyKSIsICJrZXlzIjogWyJlbGRlciIsICJhbmNlc3RyYWwiLCAiYW5jZXN0cmFsZSIsICJhbmNpZW4iLCAiYW5jaWVubmUiLCAiYW5jZXN0cmUiXX0sIHsicSI6ICJRdWVsIGNoYW1waW9uIHBvcnRlIGxlIHRpdHJlIGRlIMKrIGxhIE1haW4gZGUgTm94dXMgwrsgPyIsICJyaWdodCI6ICJEYXJpdXMiLCAia2V5cyI6IFsiZGFyaXVzIiwgImRhcnVzIiwgImRhcml1cyIsICJkYXJpb3MiLCAiZGFyaXVzcyJdfSwgeyJxIjogIkNvbWJpZW4gZCdvciByYXBwb3J0ZSBsZSBwcmVtaWVyIHNhbmcgPyIsICJyaWdodCI6ICI0MDAgcGnDqGNlcyBkJ29yIiwgIm51bSI6IDQwMH0sIHsicSI6ICJRdWVsIGNoYW1waW9uIGVzdCBsJ8OibWUgc8WTdXIgZGUgWGF5YWggPyIsICJyaWdodCI6ICJSYWthbiIsICJrZXlzIjogWyJyYWthbiIsICJyYWNrYW4iLCAicmFrYW5lIiwgInJha2hhbiIsICJyYWtrYW4iXX0sIHsicSI6ICJRdWVsIGNoYW1waW9uIGEgw6l0w6kgbGUgMTAwZSBkZSBsJ2hpc3RvaXJlIGR1IGpldSA/IiwgInJpZ2h0IjogIkpheWNlIiwgImtleXMiOiBbImpheWNlIiwgImphaWNlIiwgImpheXNlIiwgImphY2UiLCAiamF5YyIsICJqYXlzY2UiXX0sIHsicSI6ICJRdWVzdGlvbiBkZSBqdW5nbGVyIDogZW4gZMOpYnV0IGRlIHBhcnRpZSwgZGUgcGV0aXRlcyBjcsOpYXR1cmVzIGFwcGFyYWlzc2VudCBkYW5zIGxhIGZvc3NlIGR1IEJhcm9uLiBDb21tZW50IHMnYXBwZWxsZW50LWVsbGVzID8iLCAicmlnaHQiOiAiTGVzIGxhcnZlcyBkdSBOw6lhbnQgKFZvaWRncnVicykiLCAia2V5cyI6IFsibGFydmUiLCAidm9pZGdydWIiLCAiZ3J1YiIsICJ2b2lkZ3J1YnMiXX1d';
+const QDATA = 'W3sicSI6ICJDb21tZW50IHMnYXBwZWxsZSBsZSBkcmFnb24gcXVpIGFwcGFyYcOudCBxdWFuZCB1bmUgw6lxdWlwZSBhIG9idGVudSBsJ8OibWUgZHUgZHJhZ29uLCBldCBkb250IGxlIGJ1ZmYgZXjDqWN1dGUgbGVzIGVubmVtaXMgcHJlc3F1ZSBtb3J0cyA/IiwgInJpZ2h0IjogIkxlIGRyYWdvbiBhbmNlc3RyYWwgKEVsZGVyKSIsICJrZXlzIjogWyJlbGRlciIsICJhbmNlc3RyYWwiLCAiYW5jZXN0cmFsZSIsICJhbmNpZW4iLCAiYW5jaWVubmUiLCAiYW5jZXN0cmUiXX0sIHsicSI6ICJRdWVsIGNoYW1waW9uIHBvcnRlIGxlIHRpdHJlIGRlIMKrIGxhIE1haW4gZGUgTm94dXMgwrsgPyIsICJyaWdodCI6ICJEYXJpdXMiLCAia2V5cyI6IFsiZGFyaXVzIiwgImRhcnVzIiwgImRhcml1cyIsICJkYXJpb3MiLCAiZGFyaXVzcyJdfSwgeyJxIjogIkNvbWJpZW4gZCdvciByYXBwb3J0ZSBsZSBwcmVtaWVyIHNhbmcgPyIsICJyaWdodCI6ICI0MDAgcGnDqGNlcyBkJ29yIiwgIm51bSI6IDQwMH0sIHsicSI6ICJRdWVsIGNoYW1waW9uIGVzdCBsJ8OibWUgc8WTdXIgZGUgWGF5YWggPyIsICJyaWdodCI6ICJSYWthbiIsICJrZXlzIjogWyJyYWthbiIsICJyYWNrYW4iLCAicmFrYW5lIiwgInJha2hhbiIsICJyYWtrYW4iXX0sIHsicSI6ICJRdWVzdGlvbiBkZSBqdW5nbGVyIDogZW4gZMOpYnV0IGRlIHBhcnRpZSwgZGUgcGV0aXRlcyBjcsOpYXR1cmVzIGFwcGFyYWlzc2VudCBkYW5zIGxhIGZvc3NlIGR1IEJhcm9uLiBDb21tZW50IHMnYXBwZWxsZW50LWVsbGVzID8iLCAicmlnaHQiOiAiTGVzIGxhcnZlcyBkdSBOw6lhbnQgKFZvaWRncnVicykiLCAia2V5cyI6IFsibGFydmUiLCAidm9pZGdydWIiLCAiZ3J1YiIsICJ2b2lkZ3J1YnMiXX1d';
 const QUIZ = JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(QDATA), (c) => c.charCodeAt(0))));
 const PER_GOOD = 5;
 const norm = (t) => String(t || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]/g, '');
@@ -48,7 +48,7 @@ const RULES_QUIZ = {
     `Chaque bonne réponse te rapporte <b>${PER_GOOD} jetons</b>.`,
     'C\'est <b>sans risque</b> : une mauvaise réponse ne te fait rien perdre.',
   ],
-  example: '<p>4 bonnes réponses sur 6 → tu gagnes <b>20 jetons</b>. 6 sur 6 → <b>30 jetons</b>.</p>',
+  example: '<p>3 bonnes réponses sur 5 → tu gagnes <b>15 jetons</b>. 5 sur 5 → <b>25 jetons</b>.</p>',
   extra: '<p>Tu ne sais pas ? Tape ce qui te passe par la tête : tu ne perds rien.</p>',
 };
 const fmt = (m) => `×${m.toLocaleString('fr-FR')}`;
@@ -218,7 +218,7 @@ function openArene({ api, onClose }) {
         <div class="ar-cap">Ton salaire</div>
         <div class="ar-total">+${d.salary}</div>
         <div class="ar-note">${good} bonne${good > 1 ? 's' : ''} réponse${good > 1 ? 's' : ''} sur ${QUIZ.length}</div>
-        <p class="ar-word">${DEALER} : « ${good === QUIZ.length ? 'Six sur six… t\'es vraiment mon champion, bébé.' : good >= 4 ? 'Pas mal du tout, mon chaton.' : 'C\'est pas grave bébou, l\'arène t\'attend.'} »</p>
+        <p class="ar-word">${DEALER} : « ${good === QUIZ.length ? 'Cinq sur cinq… t\'es vraiment mon champion, bébé.' : good >= 3 ? 'Pas mal du tout, mon chaton.' : 'C\'est pas grave bébou, l\'arène t\'attend.'} »</p>
       </div>`;
     panel.innerHTML = '<div class="ar-box"><button class="lever to-race">Entrer dans l\'arène</button></div>';
     panel.querySelector('.to-race').onclick = () => {
