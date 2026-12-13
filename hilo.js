@@ -222,7 +222,7 @@ function openWagon({ api, onClose }) {
     el.classList.add('hl-hover');
     const n = 6 + Math.min(10, r.wins * 2);
     for (let i = 0; i < n; i++) tone(90 + Math.random() * 30, 0.06, { type: 'triangle', vol: 0.1, delay: i * 0.09 });
-    if (r.wins >= 2 && Math.random() < 0.5 && !r.whispered) { r.whispered = true; whisper(['tchou tchou… allez…', 'plus haut ? wallah je sais pas', 'le train ralentit…', 'encaisse, bouzelouf !', 'yeaaaah… ou pas']); }
+    if (r.wins >= 2 && Math.random() < 0.5 && !r.whispered) { r.whispered = true; whisper(['tchou tchou… accroche-toi bébé', 'plus haut ou plus bas, bébou ?', 'le train ralentit… ton cœur aussi ?', 'encaisse, mon chaton !', 'je crois en toi bébé']); }
     await wait(900 + n * 90);
     if (closed) return;
     el.classList.remove('hl-hover');

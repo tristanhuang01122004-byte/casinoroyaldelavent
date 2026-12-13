@@ -378,7 +378,7 @@ function openCercle({ api, onClose }) {
     q('.po-myname').textContent = evalHand([...h.p, ...h.board.slice(0, sh)]).name;
     q('.po-pot b').textContent = potTotal(h);
     odds();
-    if (whispered !== h.n && h.street === 1 && Math.random() < 0.7) { whispered = h.n; later(() => whisper(['poker face, bébé…', 'elle bluffe ? wallah je sais pas', 'bouzelouf ou pas bouzelouf ?', 'regarde-la dans les yeux…', 'respire…', 'elle cache quoi, Chaton ?']), 600); }
+    if (whispered !== h.n && h.street === 1 && Math.random() < 0.7) { whispered = h.n; later(() => whisper(['poker face, bébé…', 'je bluffe peut-être… ou pas', 't\'as une bonne main, bébou ?', 'regarde-moi dans les yeux, mon chaton', 'respire, bébé…', 'devine ce que je cache…']), 600); }
     busy = false;
   }
   function drum() { for (let i = 0; i < 10; i++) tone(90 + Math.random() * 30, 0.06, { type: 'triangle', vol: 0.12, delay: i * 0.08 }); }
@@ -581,7 +581,7 @@ function openCercle({ api, onClose }) {
         <div class="end-total">${d.net > 0 ? '+' : ''}${d.net}</div>
         <div class="end-sub">jetons (cave de ${d.cave}, tu repars avec ${d.stacks[0]})</div>
         <ul>${d.hands.map((x, i) => { const v = x.stack - (i ? d.hands[i - 1].stack : d.cave); return `<li><span>Main ${x.n + 1}</span><span>${x.how === 'fold' ? (x.winner === 0 ? 'elle se couche' : 'tu te couches') : x.winner === -1 ? 'égalité' : x.winner === 0 ? 'gagnée' : 'perdue'}</span><b>${v > 0 ? '+' : ''}${v}</b></li>`; }).join('')}</ul>
-        <p>${d.net > 0 ? `${DEALER} range ses cartes : « Bien joué… la revanche, c'est quand tu veux. »` : d.net < 0 ? `${DEALER} empile ses jetons : « Viens dans mes bras bébé, c'est que du poker. »` : `${DEALER} : « Match nul. On se reverra. »`}</p>
+        <p>${d.net > 0 ? `${DEALER} range ses cartes : « Bien joué bébé… mais je veux ma revanche. »` : d.net < 0 ? `${DEALER} empile ses jetons : « Viens dans mes bras bébé, c'est que du poker. »` : `${DEALER} : « Égalité… on est faits pour s'entendre, mon chaton. »`}</p>
         <button class="lever end-btn">Quitter le Cercle</button>
       </div>`;
     room.append(end);
