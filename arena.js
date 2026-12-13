@@ -20,6 +20,37 @@ const CHAMPS = [
   { name: 'La Tireuse', icon: '🏹', p: 0.11, mult: 8.5 },
   { name: 'Le Barde', icon: '🎻', p: 0.08, mult: 11.5 },
 ];
+// Le quiz du salaire (réponses encodées : le code est public).
+const QDATA = 'W3sicSI6ICJDb21tZW50IHMnYXBwZWxsZSBsZSBkcmFnb24gcXVpIGFwcGFyYcOudCBxdWFuZCB1bmUgw6lxdWlwZSBhIG9idGVudSBsJ8OibWUgZHUgZHJhZ29uLCBldCBkb250IGxlIGJ1ZmYgZXjDqWN1dGUgbGVzIGVubmVtaXMgcHJlc3F1ZSBtb3J0cyA/IiwgInJpZ2h0IjogIkxlIGRyYWdvbiBhbmNlc3RyYWwgKEVsZGVyKSIsICJrZXlzIjogWyJlbGRlciIsICJhbmNlc3RyYWwiLCAiYW5jZXN0cmFsZSIsICJhbmNpZW4iLCAiYW5jaWVubmUiLCAiYW5jZXN0cmUiXX0sIHsicSI6ICJRdWVsIGNoYW1waW9uIHBvcnRlIGxlIHRpdHJlIGRlIMKrIGxhIE1haW4gZGUgTm94dXMgwrsgPyIsICJyaWdodCI6ICJEYXJpdXMiLCAia2V5cyI6IFsiZGFyaXVzIiwgImRhcnVzIiwgImRhcml1cyIsICJkYXJpb3MiLCAiZGFyaXVzcyJdfSwgeyJxIjogIkNvbWJpZW4gZCdvciByYXBwb3J0ZSBsZSBwcmVtaWVyIHNhbmcgPyIsICJyaWdodCI6ICI0MDAgcGnDqGNlcyBkJ29yIiwgIm51bSI6IDQwMH0sIHsicSI6ICJRdWVsIGNoYW1waW9uIGVzdCBsJ8OibWUgc8WTdXIgZGUgWGF5YWggPyIsICJyaWdodCI6ICJSYWthbiIsICJrZXlzIjogWyJyYWthbiIsICJyYWNrYW4iLCAicmFrYW5lIiwgInJha2hhbiIsICJyYWtrYW4iXX0sIHsicSI6ICJRdWVsIGNoYW1waW9uIGEgw6l0w6kgbGUgMTAwZSBkZSBsJ2hpc3RvaXJlIGR1IGpldSA/IiwgInJpZ2h0IjogIkpheWNlIiwgImtleXMiOiBbImpheWNlIiwgImphaWNlIiwgImpheXNlIiwgImphY2UiLCAiamF5YyIsICJqYXlzY2UiXX0sIHsicSI6ICJRdWVzdGlvbiBkZSBqdW5nbGVyIDogZW4gZMOpYnV0IGRlIHBhcnRpZSwgZGUgcGV0aXRlcyBjcsOpYXR1cmVzIGFwcGFyYWlzc2VudCBkYW5zIGxhIGZvc3NlIGR1IEJhcm9uLiBDb21tZW50IHMnYXBwZWxsZW50LWVsbGVzID8iLCAicmlnaHQiOiAiTGVzIGxhcnZlcyBkdSBOw6lhbnQgKFZvaWRncnVicykiLCAia2V5cyI6IFsibGFydmUiLCAidm9pZGdydWIiLCAiZ3J1YiIsICJ2b2lkZ3J1YnMiXX1d';
+const QUIZ = JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(QDATA), (c) => c.charCodeAt(0))));
+const PER_GOOD = 5;
+const norm = (t) => String(t || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]/g, '');
+const words = (t) => String(t || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').split(/[^a-z0-9]+/).filter(Boolean);
+function lev(a, b) {
+  const m = a.length, n = b.length, dp = Array.from({ length: m + 1 }, (_, i) => [i, ...Array(n).fill(0)]);
+  for (let j = 1; j <= n; j++) dp[0][j] = j;
+  for (let i = 1; i <= m; i++) for (let j = 1; j <= n; j++) dp[i][j] = Math.min(dp[i - 1][j] + 1, dp[i][j - 1] + 1, dp[i - 1][j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1));
+  return dp[m][n];
+}
+function isRight(Q, ans) {
+  if (Q.num != null) return (String(ans).match(/\d+/g) || []).map(Number).includes(Q.num);
+  const whole = norm(ans);
+  if (!whole) return false;
+  const pieces = [...words(ans), whole];
+  return Q.keys.some((k) => whole.includes(k) || pieces.some((w) => k.length >= 5 && w.length >= 4 && lev(w, k) <= (k.length >= 8 ? 2 : 1)));
+}
+const esc = (t) => String(t).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const RULES_QUIZ = {
+  title: 'Le salaire',
+  steps: [
+    `Avant l'arène, Croupichaton te pose <b>${QUIZ.length} questions</b> sur ton jeu préféré.`,
+    'Tu <b>tapes ta réponse</b> librement : les fautes de frappe et les accents ne comptent pas.',
+    `Chaque bonne réponse te rapporte <b>${PER_GOOD} jetons</b>.`,
+    'C\'est <b>sans risque</b> : une mauvaise réponse ne te fait rien perdre.',
+  ],
+  example: '<p>4 bonnes réponses sur 6 → tu gagnes <b>20 jetons</b>. 6 sur 6 → <b>30 jetons</b>.</p>',
+  extra: '<p>Tu ne sais pas ? Tape ce qui te passe par la tête : tu ne perds rien.</p>',
+};
 const fmt = (m) => `×${m.toLocaleString('fr-FR')}`;
 const pct = (p) => `${Math.round(p * 100)} %`;
 
@@ -41,8 +72,8 @@ export const d14 = {
   steps: () => [
     {
       id: 'arene',
-      title: 'La table · L\'Arène',
-      summary: (d) => `${(d.net ?? 0) + (d.bonus ? JACKPOT : 0) >= 0 ? '+' : ''}${(d.net ?? 0) + (d.bonus ? JACKPOT : 0)} jetons`,
+      title: 'Le salaire et la table · L\'Arène',
+      summary: (d) => { const t = (d.salary || 0) + (d.net ?? 0) + (d.bonus ? JACKPOT : 0); return `${t >= 0 ? '+' : ''}${t} jetons`; },
       render(el, api) {
         const d = api.data;
         const draw = () => {
@@ -84,7 +115,8 @@ export const d14 = {
 function openArene({ api, onClose }) {
   const d = api.data;
   d.races ||= [];
-  d.phase ||= 'race';
+  d.phase ||= 'quiz';
+  d.qa ||= [];
   const room = document.createElement('div');
   room.className = 'room arene';
   room.innerHTML = `
@@ -115,10 +147,84 @@ function openArene({ api, onClose }) {
   const header = () => step(`Course <b>${Math.min(d.races.length + 1, RACES)}</b> / ${RACES}`);
 
   function go() {
+    if (d.phase === 'quiz') return quiz();
     if (d.phase === 'race') return d.races.length >= RACES ? raceEnd() : betScreen();
     if (d.phase === 'vault') return vault();
     if (d.phase === 'jackpot') return jackpot();
     return vault(true);
+  }
+
+  /* ── 0. Le salaire : le quiz ── */
+  function quiz() {
+    const i = d.qa.length;
+    if (i >= QUIZ.length) return quizEnd();
+    const Q = QUIZ[i];
+    step(`Le salaire · <b>${i + 1}</b> / ${QUIZ.length}`);
+    stage.innerHTML = `
+      <div class="ar-q">
+        <div class="ar-cap">Le salaire · question ${i + 1} sur ${QUIZ.length}</div>
+        <div class="ar-dots">${QUIZ.map((_, k) => `<i class="${k < i ? (d.qa[k].ok ? 'ok' : 'ko') : k === i ? 'cur' : ''}"></i>`).join('')}</div>
+        <p class="ar-qq">${Q.q}</p>
+      </div>`;
+    panel.innerHTML = `
+      <div class="ar-box">
+        <input class="input ar-in" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Ta réponse…">
+        <button class="lever ar-val">Valider</button>
+        <p class="ar-note">Bonne réponse : <b>+${PER_GOOD} jetons</b>. Mauvaise : tu ne perds rien.</p>
+      </div>`;
+    const inp = panel.querySelector('.ar-in');
+    const send = () => {
+      const a = inp.value.trim();
+      if (!a) { inp.classList.add('shake'); later(() => inp.classList.remove('shake'), 400); return; }
+      validate(Q, a);
+    };
+    panel.querySelector('.ar-val').onclick = send;
+    inp.addEventListener('keydown', (e) => { if (e.key === 'Enter') send(); });
+  }
+  function payQ() {
+    d.qa.forEach((x, k) => { if (x.paid === false) { x.paid = true; if (x.ok) api.credit(PER_GOOD, `Jour 14 : salaire, question ${k + 1}`, api.n); } });
+    d.salary = d.qa.filter((x) => x.ok).length * PER_GOOD;
+    api.save();
+  }
+  async function validate(Q, a) {
+    if (busy) return;
+    busy = true;
+    const ok = isRight(Q, a);
+    d.qa.push({ a, ok, paid: false });
+    api.save();
+    panel.innerHTML = `<div class="ar-box ar-wait">« ${esc(a)} »… ${DEALER} vérifie</div>`;
+    for (let k = 0; k < 10; k++) tone(90 + Math.random() * 30, 0.06, { type: 'triangle', vol: 0.11, delay: k * 0.09 });
+    await wait(1200);
+    if (closed) return;
+    payQ(); api.refresh();
+    const card = document.createElement('div');
+    card.className = `ar-verdict ${ok ? 'ok' : 'ko'}`;
+    card.innerHTML = ok ? `<b>Bonne réponse !</b><span>+${PER_GOOD} jetons</span>` : `<b>Raté…</b><span>La réponse : ${Q.right}</span>`;
+    stage.querySelector('.ar-q').append(card);
+    stage.querySelector('.ar-dots i.cur')?.classList.add(ok ? 'ok' : 'ko');
+    if (ok) { sfx.win(false); api.haptic([20, 30, 20]); const rr = card.getBoundingClientRect(); fx.emit(rr.left + rr.width / 2, rr.top + rr.height / 2, 50, { speed: 6 }); }
+    else { sfx.lose(); api.haptic([50, 40, 50]); }
+    const last = d.qa.length >= QUIZ.length;
+    panel.innerHTML = `<div class="ar-box"><button class="lever nxq">${last ? 'Voir ton salaire' : 'Question suivante'}</button></div>`;
+    busy = false;
+    panel.querySelector('.nxq').onclick = () => quiz();
+  }
+  function quizEnd() {
+    payQ();
+    const good = d.qa.filter((x) => x.ok).length;
+    step('Ton salaire');
+    stage.innerHTML = `
+      <div class="ar-end">
+        <div class="ar-cap">Ton salaire</div>
+        <div class="ar-total">+${d.salary}</div>
+        <div class="ar-note">${good} bonne${good > 1 ? 's' : ''} réponse${good > 1 ? 's' : ''} sur ${QUIZ.length}</div>
+        <p class="ar-word">${DEALER} : « ${good === QUIZ.length ? 'Six sur six… t\'es vraiment mon champion, bébé.' : good >= 4 ? 'Pas mal du tout, mon chaton.' : 'C\'est pas grave bébou, l\'arène t\'attend.'} »</p>
+      </div>`;
+    panel.innerHTML = '<div class="ar-box"><button class="lever to-race">Entrer dans l\'arène</button></div>';
+    panel.querySelector('.to-race').onclick = () => {
+      d.phase = 'race'; api.save(); betScreen();
+      if (!d.rulesSeen) showHowTo(room, { ...RULES, button: 'J\'ai compris, je joue' }, () => { d.rulesSeen = true; api.save(); });
+    };
   }
 
   /* ── 1. La table des paris ── */
@@ -446,7 +552,7 @@ function openArene({ api, onClose }) {
   addEventListener('hashchange', onHash);
   room.addEventListener('pointerdown', unlockAudio, true);
   q('.room-quit').onclick = () => { if (q('.l7')) return; close(); };
-  q('.howto-btn').onclick = () => { if (!busy) showHowTo(room, RULES); };
+  q('.howto-btn').onclick = () => { if (!busy) showHowTo(room, d.phase === 'quiz' ? RULES_QUIZ : RULES); };
   q('.room-sound').onclick = (e) => {
     setSound(!sound.on);
     e.target.textContent = sound.on ? '♪ on' : '♪ off';
@@ -454,8 +560,10 @@ function openArene({ api, onClose }) {
   };
 
   // Reprise : une course interrompue est payée à la réouverture.
+  payQ();
   d.races.forEach(pay);
   recount();
   go();
-  if (d.phase === 'race' && !d.races.length && !d.rulesSeen) showHowTo(room, { ...RULES, button: 'J\'ai compris, je joue' }, () => { d.rulesSeen = true; api.save(); });
+  if (d.phase === 'quiz' && !d.quizRulesSeen) showHowTo(room, { ...RULES_QUIZ, button: 'C\'est parti' }, () => { d.quizRulesSeen = true; api.save(); });
+  else if (d.phase === 'race' && !d.races.length && !d.rulesSeen) showHowTo(room, { ...RULES, button: 'J\'ai compris, je joue' }, () => { d.rulesSeen = true; api.save(); });
 }
