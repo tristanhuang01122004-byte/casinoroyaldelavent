@@ -198,7 +198,7 @@ function openTrottoir({ api, onClose }) {
       arc(cups[cb], pb, pa, -16, 1);
       pos[ca] = pb; pos[cb] = pa;
       tone(300 + Math.random() * 200, 0.05, { type: 'triangle', vol: 0.05, slide: 1.4 });
-      if (k === Math.floor(r.swaps.length / 2) && !r.whispered) { r.whispered = true; whisper(['regarde-les droit dans les yeux bébé', 'suis la bille, bouzelouf', 'wallah elle va trop vite', 'ne cligne pas des yeux…', 'elle triche ? non… si ?']); }
+      if (k === Math.floor(r.swaps.length / 2) && !r.whispered) { r.whispered = true; whisper(['regarde-les droit dans les yeux bébé', 'suis la bille bébou', 'j\'espère que ça va pas trop vite pour toi', 'ne cligne pas des yeux !', 'je triche pas hein']); }
       await wait(dur + 40);
     }
     cups.forEach((c) => (c.style.zIndex = ''));
