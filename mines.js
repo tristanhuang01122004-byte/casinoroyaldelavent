@@ -292,7 +292,7 @@ function openMine({ api, onClose }) {
         <div class="end-total">${d.net > 0 ? '+' : ''}${d.net}</div>
         <div class="end-sub">jetons sur les 3 parties</div>
         <ul>${d.rounds.map((r, i) => `<li><span>Partie ${i + 1}</span><span>${r.skipped ? '—' : r.ret ? `${lvl(r.level).name} ${fmt(mult(gems(r), lvl(r.level).mines))}` : `${lvl(r.level).name} · boum`}</span><b>${r.skipped ? '' : `${r.ret - r.bet >= 0 ? '+' : ''}${r.ret - r.bet}`}</b></li>`).join('')}</ul>
-        <p>${d.net > 0 ? `${DEALER} souffle la lanterne : « T'as trouvé de l'or, mon chaton. Je suis fière de toi. »` : `${DEALER} souffle la lanterne : « Viens là bébé, la prochaine fois on creuse ensemble. »`}</p>
+        <p>${d.net > 0 ? `${DEALER} souffle la lanterne : « T'as trouvé de l'or, mon bebew. Je suis fière de toi ! »` : `${DEALER} souffle la lanterne : « Viens là bébé, la prochaine fois on creuse ensemble. »`}</p>
         <button class="lever end-btn">Remonter à la surface</button>
       </div>`;
     room.append(end);
