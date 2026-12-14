@@ -2001,3 +2001,7 @@ body.in-intro { overflow: hidden; }
 .ar-verdict.ok b { color: var(--mg); }
 .ar-verdict.ko { background: rgba(255, 111, 138, .12); border: 2px solid #ff6f8a; color: #fff; }
 .ar-verdict.ko b { color: #ff9fb0; }
+.ar-smk { display: grid; grid-template-columns: 58px 1fr 1fr 1fr; gap: 5px; align-items: center; }
+.ar-smk > b { font-family: var(--sc); font-size: 15px; color: var(--gd-hi); }
+.ar-sc { padding: 8px 2px; border-radius: 8px; border: 2px solid #4b3f7a; background: #1d1838; color: #eee8ff; font-family: var(--sc); font-weight: 800; font-size: 13px; }
+.ar-sc.on { background: var(--gd); border-color: var(--gd-hi); color: #2a1a00; }
