@@ -2005,3 +2005,76 @@ body.in-intro { overflow: hidden; }
 .ar-smk > b { font-family: var(--sc); font-size: 15px; color: var(--gd-hi); }
 .ar-sc { padding: 8px 2px; border-radius: 8px; border: 2px solid #4b3f7a; background: #1d1838; color: #eee8ff; font-family: var(--sc); font-weight: 800; font-size: 13px; }
 .ar-sc.on { background: var(--gd); border-color: var(--gd-hi); color: #2a1a00; }
+
+/* ═════════════ Jour 15 : la Mine d'or (galerie souterraine, lanterne) ═════════════ */
+.mi-teaser { text-align: center; }
+.mi-mini { font-size: 40px; margin: 2px 0 8px; }
+.mine {
+  --ore: #ffd23f; --lan: #ffb547; --wood: #6b4423; --rock: #4a3a30;
+  color: #f4e6cf; gap: 6px;
+  background:
+    radial-gradient(55% 40% at 50% 38%, rgba(255, 181, 71, .22), transparent 70%),
+    radial-gradient(circle at 20% 80%, rgba(255, 255, 255, .03) 0 2px, transparent 3px) 0 0 / 34px 30px,
+    linear-gradient(180deg, #1b130e 0%, #2a1d15 50%, #140d09 100%);
+}
+.mi-beams { position: fixed !important; inset: 0; z-index: -1; pointer-events: none; max-width: none !important;
+  background:
+    linear-gradient(90deg, var(--wood) 0 14px, #3d2614 14px 18px, transparent 18px) 0 0 / 100% 100% no-repeat,
+    linear-gradient(270deg, var(--wood) 0 14px, #3d2614 14px 18px, transparent 18px) 0 0 / 100% 100% no-repeat,
+    linear-gradient(180deg, var(--wood) 0 16px, #3d2614 16px 20px, transparent 20px) 0 0 / 100% 100% no-repeat; opacity: .8; }
+.mine .room-bar button { color: var(--lan); border-color: #7a5434; background: rgba(27, 19, 14, .8); }
+.mine .pot-pill { color: #d9c3a0; }
+.mine .pot-pill b { color: var(--ore); }
+.mi-title { text-align: center; font-family: var(--sc); font-weight: 900; font-size: 27px; line-height: 1.1; color: var(--ore); letter-spacing: .06em; text-shadow: 0 2px 0 #6b4a00, 0 0 18px rgba(255, 181, 71, .5); }
+.mine .howto-btn { color: var(--lan); }
+.mi-live { display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px; }
+.mi-live:empty { display: none; }
+.mi-live > div { display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 5px 2px; border-radius: 8px; background: rgba(20, 13, 9, .85); border: 1px solid #7a5434; font-size: 13px; color: #d9c3a0; text-align: center; }
+.mi-live b { color: #fff; font-family: var(--sc); font-size: 16px; }
+.mi-live b.mi-p { color: #9be7a1; }
+.mi-live .mi-big { grid-column: 1 / -1; flex-direction: row; gap: 10px; border-color: var(--ore); }
+.mi-big b { font-size: 34px !important; color: var(--ore) !important; text-shadow: 0 0 16px rgba(255, 210, 63, .6); }
+.mi-big small { font-size: 16px; }
+.mi-grid { width: 100%; max-width: 268px; margin: 0 auto; display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; padding: 8px; border-radius: 10px; background: #1a110b; border: 3px solid var(--wood); box-shadow: inset 0 0 20px rgba(0, 0, 0, .7); }
+.mi-rock { aspect-ratio: 1; padding: 0; border: 0; border-radius: 30% 24% 34% 22%; position: relative; -webkit-tap-highlight-color: transparent;
+  background: radial-gradient(circle at 32% 28%, #8a7466, var(--rock) 55%, #2b211b); box-shadow: inset -3px -5px 0 rgba(0, 0, 0, .35), 0 3px 0 #120c08; transition: transform .2s, filter .2s; }
+.mi-rock::after { content: ''; position: absolute; left: 22%; top: 30%; width: 40%; height: 2px; background: rgba(0, 0, 0, .35); transform: rotate(-24deg); }
+.mi-face { position: absolute; inset: 12%; display: grid; place-items: center; }
+.mi-face svg { width: 100%; height: 100%; }
+.digging .mi-rock:not(.open) { animation: miCall 1.6s ease-in-out infinite; }
+.digging .mi-rock:not(.open):nth-child(odd) { animation-delay: .4s; }
+@keyframes miCall { 50% { filter: brightness(1.25) drop-shadow(0 0 5px rgba(255, 181, 71, .6)); } }
+.mi-rock.shake { animation: miShake .16s linear infinite !important; filter: brightness(1.3) drop-shadow(0 0 8px var(--lan)); }
+@keyframes miShake { 25% { transform: translate(-2px, 1px) rotate(-3deg); } 75% { transform: translate(2px, -1px) rotate(3deg); } }
+.mi-rock.open { background: #120c08; box-shadow: inset 0 3px 8px rgba(0, 0, 0, .8); }
+.mi-rock.open::after { display: none; }
+.mi-rock.gold { background: radial-gradient(circle, rgba(255, 210, 63, .35), #120c08 70%); }
+.mi-rock.gold:not(.ghost) .mi-face { animation: miPop .45s cubic-bezier(.2, 1.6, .4, 1); }
+.mi-rock.boom { background: radial-gradient(circle, #ff6b2e, #7a1a05 60%, #120c08); }
+.mi-rock.boom:not(.ghost) .mi-face { animation: miPop .4s cubic-bezier(.2, 1.6, .4, 1); }
+.mi-rock.ghost { opacity: .42; }
+@keyframes miPop { from { transform: scale(.2); } to { transform: scale(1); } }
+.mine.quake { animation: miQuake .5s; }
+@keyframes miQuake { 20% { transform: translate(-6px, 3px); } 40% { transform: translate(5px, -4px); } 60% { transform: translate(-4px, 2px); } 80% { transform: translate(3px, -1px); } }
+.mi-msg { text-align: center; min-height: 22px; font-size: 17px; line-height: 1.2; font-style: italic; }
+.mi-msg b { font-style: normal; color: var(--ore); }
+.mi-panel { display: flex; flex-direction: column; gap: 8px; }
+.mi-bet { display: flex; flex-direction: column; gap: 6px; background: rgba(20, 13, 9, .9); border: 1px solid #7a5434; border-radius: 12px; padding: 10px; animation: btIn .4s ease; }
+.mi-cap { text-align: center; font-family: var(--sc); font-weight: 800; font-size: 15px; color: var(--lan); }
+.mi-note { margin: 0; text-align: center; font-size: 14px; color: #d9c3a0; line-height: 1.3; }
+.mi-note b { color: #fff; }
+.mi-levels { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+.mi-lv { display: flex; flex-direction: column; align-items: center; padding: 4px 2px; border-radius: 8px; border: 2px solid #7a5434; background: #2a1d15; color: #d9c3a0; font-family: var(--serif); }
+.mi-lv b { font-family: var(--sc); font-size: 15px; color: #fff; }
+.mi-lv small { font-size: 13px; }
+.mi-lv.on { border-color: var(--ore); background: #4a3412; box-shadow: 0 0 10px rgba(255, 210, 63, .35); }
+.mine .chip-btn { background: #3d2614; border: 2px dashed var(--lan); width: 42px; height: 42px; }
+.mine .bet-val b { color: #fff; font-size: 30px; }
+.mine .bet-val small { color: #d9c3a0; }
+.mine .lever { min-height: 52px; font-size: 20px; background: linear-gradient(180deg, #ffd23f, #e09a12); color: #2a1a05; border-color: #6b4a00; animation: none !important; }
+.mine .lever.ghost { background: transparent; color: #d9c3a0; border-color: #7a5434; font-size: 17px !important; }
+.mine .wh { background: #2a1d15; border-color: var(--ore); color: #fff; }
+.mine .room-end { background: rgba(20, 13, 9, .9); }
+.mine .end-card { background: #1f150f; border-color: var(--ore); }
+.mine .end-total { color: var(--ore); }
+.mine .end-cap, .mine .end-sub { color: #d9c3a0; }
