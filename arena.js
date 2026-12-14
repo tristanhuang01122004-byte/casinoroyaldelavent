@@ -21,7 +21,7 @@ const CHAMPS = [
   { name: 'Le Barde', icon: '🎻', p: 0.08, mult: 11.5 },
 ];
 // Le quiz du salaire (réponses encodées : le code est public).
-const QDATA = 'W3sicSI6ICJRdWVsIGVzdCBsZSBwcml4IGRlIGxhIFJhYmFkb24gPyIsICJyaWdodCI6ICIzIDUwMCBwacOoY2VzIGQnb3IiLCAibnVtIjogMzUwMCwgImtleXMiOiBbInBsYWNlIl19LCB7InEiOiAiUXVlIGRpdCBWaWVnbyBxdWFuZCBpbCBsYW5jZSBzb24gdWx0aW1lID8iLCAicmlnaHQiOiAiSVNPTERFICEiLCAia2V5cyI6IFsiaXNvbGRlIiwgImlzb2xkIiwgInJvc2FsaWUiXX0sIHsicSI6ICJRdWVsIHBlcnNvbm5hZ2UgZGl0IMKrIFF1aSB2ZXV0IGR1IGdyb2cgPyDCuyIsICJyaWdodCI6ICJHcmFnYXMiLCAia2V5cyI6IFsiZ3JhZ2FzIiwgImdyYWdzIiwgImdyYWdhc3MiXX0sIHsicSI6ICJRdWkgZXN0IGxhIHPFk3VyIGRlIEtheWxlID8iLCAicmlnaHQiOiAiTW9yZ2FuYSIsICJrZXlzIjogWyJtb3JnYW5hIiwgIm1vcmdhbmUiLCAibW9yZ2FubmEiLCAibW9yZ2FuIl19LCB7InEiOiAiU21hc2gsIG1hcnJ5LCBraWxsIDogR3JhZ2FzLCBSZWsnU2FpLCBWZWwnS296LiIsICJzbWsiOiBbIkdyYWdhcyIsICJSZWsnU2FpIiwgIlZlbCdLb3oiXX0sIHsicSI6ICJCT05VUyA6IHF1YW5kIGVzdC1jZSBxdWUgdHUgcGFzc2VzIGdvbGQgPyIsICJyaWdodCI6ICJqYW1haXMgbWRyIiwgImtleXMiOiBbImphbWFpcyIsICJuZXZlciIsICJqbXMiLCAiamFtYWkiXSwgImJvbnVzIjogdHJ1ZSwgIm9rTXNnIjogIkJvbm5lIHLDqXBvbnNl4oCmIChkw6lzb2zDqWUgYsOpYsOpKSJ9XQ==';
+const QDATA = 'W3sicSI6ICJRdWVsIGVzdCBsZSBwcml4IGRlIGxhIFJhYmFkb24gPyIsICJyaWdodCI6ICIzIDUwMCBwacOoY2VzIGQnb3IiLCAibnVtIjogMzUwMCwgImtleXMiOiBbInBsYWNlIl19LCB7InEiOiAiUXVlIGRpdCBWaWVnbyBxdWFuZCBpbCBsYW5jZSBzb24gdWx0aW1lID8iLCAicmlnaHQiOiAiSVNPTERFICEiLCAia2V5cyI6IFsiaXNvbGRlIiwgImlzb2xkIiwgInJvc2FsaWUiXX0sIHsicSI6ICJRdWVsIHBlcnNvbm5hZ2UgZGl0IMKrIFF1aSB2ZXV0IGR1IGdyb2cgPyDCuyIsICJyaWdodCI6ICJHcmFnYXMiLCAia2V5cyI6IFsiZ3JhZ2FzIiwgImdyYWdzIiwgImdyYWdhc3MiXX0sIHsicSI6ICJRdWkgZXN0IGxhIHPFk3VyIGRlIEtheWxlID8iLCAicmlnaHQiOiAiTW9yZ2FuYSIsICJrZXlzIjogWyJtb3JnYW5hIiwgIm1vcmdhbmUiLCAibW9yZ2FubmEiLCAibW9yZ2FuIl19LCB7InEiOiAiUXVlc3Rpb24gZGUganVuZ2xlciA6IGVuIGTDqWJ1dCBkZSBwYXJ0aWUsIGRlIHBldGl0ZXMgY3LDqWF0dXJlcyBhcHBhcmFpc3NlbnQgZGFucyBsYSBmb3NzZSBkdSBCYXJvbi4gQ29tbWVudCBzJ2FwcGVsbGVudC1lbGxlcyA/IiwgInJpZ2h0IjogIkxlcyBsYXJ2ZXMgZHUgTsOpYW50IChWb2lkZ3J1YnMpIiwgImtleXMiOiBbImxhcnZlIiwgInZvaWRncnViIiwgImdydWIiLCAidm9pZGdydWJzIl19XQ==';
 const QUIZ = JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(QDATA), (c) => c.charCodeAt(0))));
 const PER_GOOD = 5;
 const norm = (t) => String(t || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]/g, '');
@@ -50,7 +50,7 @@ const RULES_QUIZ = {
     `Chaque bonne réponse te rapporte <b>${PER_GOOD} jetons</b>.`,
     'C\'est <b>sans risque</b> : une mauvaise réponse ne te fait rien perdre.',
   ],
-  example: '<p>4 bonnes réponses sur 6 → tu gagnes <b>20 jetons</b>. 6 sur 6 → <b>30 jetons</b>.</p>',
+  example: '<p>3 bonnes réponses sur 5 → tu gagnes <b>15 jetons</b>. 5 sur 5 → <b>25 jetons</b>.</p>',
   extra: '<p>Tu ne sais pas ? Tape ce qui te passe par la tête : tu ne perds rien.</p>',
 };
 const fmt = (m) => `×${m.toLocaleString('fr-FR')}`;
@@ -240,7 +240,7 @@ function openArene({ api, onClose }) {
         <div class="ar-cap">Ton salaire</div>
         <div class="ar-total">+${d.salary}</div>
         <div class="ar-note">${good} bonne${good > 1 ? 's' : ''} réponse${good > 1 ? 's' : ''} sur ${QUIZ.length}</div>
-        <p class="ar-word">${DEALER} : « ${good === QUIZ.length ? 'Sans faute… t\'es vraiment mon champion, bébé.' : good >= 4 ? 'Pas mal du tout, mon chaton.' : 'C\'est pas grave bébou, l\'arène t\'attend.'} »</p>
+        <p class="ar-word">${DEALER} : « ${good === QUIZ.length ? 'Sans faute… t\'es vraiment mon champion, bébé.' : good >= 3 ? 'Pas mal du tout, mon chaton.' : 'C\'est pas grave bébou, l\'arène t\'attend.'} »</p>
       </div>`;
     panel.innerHTML = '<div class="ar-box"><button class="lever to-race">Entrer dans l\'arène</button></div>';
     panel.querySelector('.to-race').onclick = () => {
