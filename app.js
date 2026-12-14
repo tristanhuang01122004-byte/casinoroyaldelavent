@@ -531,25 +531,38 @@ function renderDay(n, main) {
     ${current === -1 && d.kind !== 'final' ? `<div class="day-end">${esc(say('dayEnd', CONFIG.playerName))}</div><a href="#/" class="btn gold block">Retour au calendrier</a>` : ''}`;
 
   const ol = $('.steps', main);
+  let num = 0, curLi = null;
   steps.forEach((s, i) => {
     const data = st[s.id] || {};
-    const li = document.createElement('li');
-    li.className = `step ${data.done ? 'is-done' : i === current ? 'is-current' : 'is-next'}`;
-    li.innerHTML = `
-      <div class="step-head"><span class="step-dot">${data.done ? '✓' : i + 1}</span>
-        <span class="step-title">${s.title}</span>
-        ${data.done ? `<span class="step-sum">${s.summary?.(data) ?? ''}</span>` : s.optional && i === current ? '<span class="step-sum">facultatif</span>' : ''}
-      </div>
-      <div class="step-body"></div>`;
-    ol.append(li);
-    const body = $('.step-body', li);
-    if (i === current || (d.kind === 'final' && data.done) || (s.keepOpen && data.done)) {
-      const api = makeApi(n, s, () => render());
-      s.render(body, api);
-    }
+    // Une étape peut se découper en plusieurs cases (« parts ») : salaire, table, coffre…
+    // Les parties pas encore atteintes ne sont pas montrées (pour ne rien révéler).
+    let parts = s.parts && (data.done || i === current) ? s.parts(data).filter((p) => p.reached !== false) : null;
+    if (!parts || !parts.length) parts = [{ title: s.title, summary: data.done ? s.summary?.(data) ?? '' : null, done: !!data.done }];
+    const live = parts.findIndex((p) => !(data.done || p.done));
+    parts.forEach((p, k) => {
+      const done = data.done || p.done;
+      const isCur = i === current && k === live;
+      const li = document.createElement('li');
+      li.className = `step ${done ? 'is-done' : isCur ? 'is-current' : 'is-next'}`;
+      num++;
+      li.innerHTML = `
+        <div class="step-head"><span class="step-dot">${done ? '✓' : num}</span>
+          <span class="step-title">${p.title}</span>
+          ${done ? `<span class="step-sum">${p.summary ?? ''}</span>` : s.optional && isCur ? '<span class="step-sum">facultatif</span>' : ''}
+        </div>
+        <div class="step-body"></div>`;
+      ol.append(li);
+      const body = $('.step-body', li);
+      const last = k === parts.length - 1;
+      if (isCur || (last && ((d.kind === 'final' && data.done) || (s.keepOpen && data.done)))) {
+        const api = makeApi(n, s, () => render());
+        s.render(body, api);
+        if (isCur) curLi = li;
+      }
+    });
   });
-  const cur = ol.children[current];
-  if (cur && current > 0) setTimeout(() => cur.scrollIntoView({ behavior: 'smooth', block: 'start' }), 60);
+  const cur = curLi;
+  if (cur && cur !== ol.firstElementChild) setTimeout(() => cur.scrollIntoView({ behavior: 'smooth', block: 'start' }), 60);
 }
 
 function makeApi(n, step, rerender) {

@@ -74,8 +74,18 @@ export const d14 = {
   steps: () => [
     {
       id: 'arene',
-      title: 'Le salaire et la table · L\'Arène',
+      title: 'L\'Arène',
       summary: (d) => { const t = (d.salary || 0) + (d.net ?? 0) + (d.bonus ? JACKPOT : 0); return `${t >= 0 ? '+' : ''}${t} jetons`; },
+      // Sur la page du jour : une case par partie (les parties pas encore atteintes restent cachées).
+      parts: (d) => {
+        const ph = ['quiz', 'race', 'vault', 'jackpot', 'done'].indexOf(d.phase || 'quiz');
+        const sg = (v) => `${v >= 0 ? '+' : ''}${v} jetons`;
+        return [
+          { title: 'Le salaire · Le quiz', done: ph > 0, summary: sg(d.salary || 0) },
+          { title: 'La table · La course', done: ph > 1, reached: ph >= 1, summary: sg(d.net ?? 0) },
+          { title: 'Le grand coffre', done: ph > 3, reached: ph >= 2, summary: d.bonus ? `+${JACKPOT} jetons` : '' },
+        ];
+      },
       render(el, api) {
         const d = api.data;
         const draw = () => {
