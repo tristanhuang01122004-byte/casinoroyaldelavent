@@ -2141,3 +2141,111 @@ body.in-intro { overflow: hidden; }
 .cabaret .end-card { background: #22070f; border-color: var(--gd); }
 .cabaret .end-total { color: var(--gd); }
 .cabaret .end-cap, .cabaret .end-sub { color: #e8c9d2; }
+
+/* ═════════════ Jour 17 (salaire) : le Chalet, jeu des paires ═════════════ */
+.mp-teaser { text-align: center; }
+.mp-mini { display: flex; justify-content: center; gap: 8px; margin: 4px 0 10px; }
+.mp-mini i { width: 30px; height: 40px; border-radius: 5px; border: 2px solid #fff; background: repeating-linear-gradient(135deg, #b3122e 0 5px, #e8e0d0 5px 8px); }
+.chalet {
+  --wool: #b3122e; --snow: #f4f1ea; --wood: #5a3a22; --fire: #ff9a3c;
+  color: var(--snow); gap: 6px;
+  background:
+    radial-gradient(70% 30% at 50% 100%, rgba(255, 154, 60, .35), transparent 70%),
+    repeating-linear-gradient(90deg, rgba(0, 0, 0, .12) 0 2px, transparent 2px 46px),
+    linear-gradient(180deg, #3b2416 0%, #4a2e1c 50%, #2a180d 100%);
+}
+.mp-snow { position: fixed !important; inset: 0; z-index: -1; pointer-events: none; overflow: hidden; max-width: none !important; }
+.mp-snow i { position: absolute; top: -10px; left: var(--x); width: 5px; height: 5px; border-radius: 50%; background: #fff; opacity: .5; animation: mpSnow var(--d) linear var(--l) infinite; }
+@keyframes mpSnow { to { transform: translate(20px, 105vh); } }
+.chalet .room-bar button { color: var(--snow); border-color: #8a5a3a; background: rgba(42, 24, 13, .8); }
+.chalet .pot-pill { color: #e9d6c0; }
+.chalet .pot-pill b { color: #fff; }
+.mp-title { text-align: center; font-family: var(--sc); font-weight: 900; font-size: 27px; line-height: 1.1; color: var(--snow); letter-spacing: .08em; text-shadow: 0 2px 0 var(--wool), 0 0 14px rgba(255, 154, 60, .5); }
+.chalet .howto-btn { color: var(--snow); }
+.mp-live { display: flex; justify-content: space-around; padding: 6px; border-radius: 10px; background: rgba(42, 24, 13, .85); border: 1px solid #8a5a3a; font-size: 14px; color: #e9d6c0; }
+.mp-live span { display: flex; flex-direction: column; align-items: center; }
+.mp-live b { color: #fff; font-family: var(--sc); font-size: 17px; }
+.mp-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 7px; padding: 9px; border-radius: 12px; background: #2a180d; border: 3px solid var(--wood); }
+.mp-card { aspect-ratio: 3 / 4; padding: 0; border: 0; background: none; perspective: 500px; -webkit-tap-highlight-color: transparent; }
+.mp-in { position: relative; width: 100%; height: 100%; transform-style: preserve-3d; transition: transform .45s ease; }
+.mp-card.up .mp-in { transform: rotateY(180deg); }
+.mp-back, .mp-front { position: absolute; inset: 0; border-radius: 8px; -webkit-backface-visibility: hidden; backface-visibility: hidden; overflow: hidden; }
+.mp-back { border: 3px solid var(--snow); background:
+  linear-gradient(transparent 44%, var(--snow) 44% 56%, transparent 56%),
+  repeating-linear-gradient(135deg, var(--wool) 0 6px, #8a0d22 6px 9px); box-shadow: 0 3px 0 #1a0e06; }
+.mp-front { transform: rotateY(180deg); background: var(--snow); border: 3px solid var(--snow); display: grid; place-items: center; }
+.mp-front span { font-size: 34px; color: var(--wool); }
+.mp-front img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.mp-card.got .mp-front { border-color: #ffd23f; box-shadow: 0 0 12px rgba(255, 210, 63, .7); }
+.mp-card.pop { animation: mpPop 1.2s ease; z-index: 2; position: relative; }
+@keyframes mpPop { 30% { transform: scale(1.35); } 70% { transform: scale(1.35); } }
+.mp-msg { text-align: center; min-height: 22px; font-size: 17px; font-style: italic; }
+.mp-msg b { font-style: normal; color: #ffd23f; }
+.chalet .lever { min-height: 52px; font-size: 20px; background: linear-gradient(180deg, #e33a55, var(--wool)); color: #fff; border-color: #5a0716; animation: none !important; }
+.chalet .wh { background: #3b2416; border-color: var(--snow); color: #fff; }
+.chalet .room-end { background: rgba(42, 24, 13, .9); }
+.chalet .end-card { background: #2a180d; border-color: var(--snow); }
+.chalet .end-total { color: #ffd23f; }
+.chalet .end-cap, .chalet .end-sub { color: #e9d6c0; }
+
+/* ═════════════ Jour 17 (table) : la Bataille, salle d'armes ═════════════ */
+.ba-teaser { text-align: center; }
+.ba-mini { display: flex; justify-content: center; gap: 6px; margin: 4px 0 10px; }
+.ba-mini span { width: 46px; height: 64px; border-radius: 6px; background: #fff; border: 2px solid #1b2a4e; display: flex; flex-direction: column; align-items: center; justify-content: center; font-family: var(--sc); font-weight: 900; font-size: 22px; color: #111; line-height: 1; transform: rotate(-8deg); }
+.ba-mini span + span { transform: rotate(8deg); }
+.ba-mini span.red { color: #b3082c; }
+.ba-mini i { font-style: normal; font-size: 18px; }
+.bataille {
+  --steel: #c9d3e6; --royal: #1c2f6b; --blood: #b3122e;
+  color: #eef2fb; gap: 6px;
+  background:
+    radial-gradient(60% 40% at 50% 45%, rgba(201, 211, 230, .14), transparent 70%),
+    linear-gradient(90deg, rgba(0, 0, 0, .25) 0 2px, transparent 2px) 0 0 / 60px 30px,
+    linear-gradient(rgba(0, 0, 0, .25) 0 2px, transparent 2px) 0 0 / 60px 30px,
+    linear-gradient(180deg, #2a2f3d 0%, #1b1f2b 100%);
+}
+.ba-banner { position: fixed !important; top: 0; width: 44px; height: 150px; z-index: -1; pointer-events: none; max-width: none !important; display: grid; place-items: center; clip-path: polygon(0 0, 100% 0, 100% 100%, 50% 84%, 0 100%); }
+.ba-banner i { font-style: normal; font-size: 24px; color: #fff; }
+.ba-banner.l { left: 4px; background: var(--royal); }
+.ba-banner.r { right: 4px; background: var(--blood); }
+.bataille .room-bar button { color: var(--steel); border-color: #55607a; background: rgba(27, 31, 43, .85); }
+.bataille .pot-pill { color: #b8c2d8; }
+.bataille .pot-pill b { color: #fff; }
+.ba-title { text-align: center; font-family: var(--sc); font-weight: 900; font-size: 27px; line-height: 1.1; color: var(--steel); letter-spacing: .1em; text-shadow: 0 2px 0 #000, 0 0 14px rgba(201, 211, 230, .4); }
+.bataille .howto-btn { color: var(--steel); }
+.ba-field { display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 8px; border-radius: 12px; background: radial-gradient(ellipse at center, #3a2a1a, #23180e); border: 3px solid #6b4a2a; }
+.ba-side { display: flex; flex-direction: column; align-items: center; gap: 3px; }
+.ba-who { font-family: var(--sc); font-weight: 800; font-size: 14px; color: #e9d6c0; }
+.ba-slot { width: 72px; height: 100px; border-radius: 8px; border: 2px dashed rgba(233, 214, 192, .3); }
+.ba-card { width: 72px !important; height: 100px !important; margin: 0 !important; }
+.ba-slot:not(:empty) { border-color: transparent; }
+.ba-card .bc-r { font-size: 34px; }
+.ba-card .bc-s { font-size: 30px; }
+.ba-card .bc-back { background: repeating-linear-gradient(45deg, var(--royal) 0 4px, #2c4590 4px 8px); }
+.ba-card.slam .bc-in { transition: transform .35s cubic-bezier(.3, 1.6, .5, 1); }
+.ba-card.win .bc-front { box-shadow: 0 0 18px #ffd23f, 0 0 4px #ffd23f; border: 2px solid #ffd23f; }
+.ba-burn { display: flex; gap: 4px; min-height: 0; }
+.ba-burn i { width: 18px; height: 26px; border-radius: 3px; background: repeating-linear-gradient(45deg, #3a3a3a 0 3px, #222 3px 6px); border: 1px solid #ff6b2e; box-shadow: 0 0 8px #ff6b2e; animation: dealIn .35s ease both; }
+.bataille.war .ba-field { border-color: var(--blood); box-shadow: 0 0 22px rgba(179, 18, 46, .6); }
+.ba-live { display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 6px; border-radius: 10px; background: rgba(27, 31, 43, .9); border: 1px solid #55607a; font-size: 15px; color: #b8c2d8; text-align: center; }
+.ba-live:empty { display: none; }
+.ba-live b { color: #fff; }
+.ba-big { display: flex; align-items: center; gap: 8px; }
+.ba-big b { font-family: var(--sc); font-size: 32px; color: #ffd23f !important; }
+.ba-msg { text-align: center; min-height: 22px; font-size: 17px; line-height: 1.2; font-style: italic; }
+.ba-msg b { font-style: normal; color: #ffd23f; }
+.ba-panel { display: flex; flex-direction: column; gap: 8px; }
+.ba-bet { display: flex; flex-direction: column; gap: 6px; background: rgba(27, 31, 43, .92); border: 1px solid #55607a; border-radius: 12px; padding: 10px; animation: btIn .4s ease; }
+.ba-cap { text-align: center; font-family: var(--sc); font-weight: 800; font-size: 15px; color: var(--steel); }
+.ba-note { margin: 0; text-align: center; font-size: 14px; color: #b8c2d8; line-height: 1.3; }
+.ba-note b { color: #fff; }
+.bataille .chip-btn { background: var(--royal); border: 2px dashed var(--steel); width: 42px; height: 42px; }
+.bataille .bet-val b { color: #fff; font-size: 30px; }
+.bataille .bet-val small { color: #b8c2d8; }
+.bataille .lever { min-height: 50px; font-size: 20px; background: linear-gradient(180deg, #e33a55, var(--blood)); color: #fff; border-color: #5a0716; animation: none !important; }
+.bataille .lever.ghost { background: transparent; color: #b8c2d8; border-color: #55607a; font-size: 17px !important; min-height: 44px; }
+.bataille .wh { background: #1b1f2b; border-color: var(--steel); color: #fff; }
+.bataille .room-end { background: rgba(27, 31, 43, .92); }
+.bataille .end-card { background: #1b1f2b; border-color: var(--steel); }
+.bataille .end-total { color: #ffd23f; }
+.bataille .end-cap, .bataille .end-sub { color: #b8c2d8; }

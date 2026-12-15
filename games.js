@@ -18,6 +18,8 @@ import { d13 } from './shell.js';
 import { d14 } from './arena.js';
 import { d15 } from './mines.js';
 import { d16 } from './wheel.js';
+import { d17s } from './paires.js';
+import { d17 } from './bataille.js';
 import { ornament } from './ornaments.js';
 import { openSlotRoom, SYMBOLS } from './slot.js';
 
@@ -194,6 +196,8 @@ export const GAMES = {
   d13,
   d15,
   d16,
+  d17s,
+  d17,
   d14,
 };
 
