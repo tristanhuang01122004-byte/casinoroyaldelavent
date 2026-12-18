@@ -2249,3 +2249,68 @@ body.in-intro { overflow: hidden; }
 .bataille .end-card { background: #1b1f2b; border-color: var(--steel); }
 .bataille .end-total { color: #ffd23f; }
 .bataille .end-cap, .bataille .end-sub { color: #b8c2d8; }
+
+/* ═════════════ Jour 18 : le Comptoir (421, bistrot, zinc et ardoise) ═════════════ */
+.qd-teaser { text-align: center; }
+.qd-mini { display: flex; justify-content: center; gap: 8px; margin: 4px 0 10px; --ds: 34px; }
+.qd-die { --ds: 52px; width: var(--ds); height: var(--ds); display: inline-grid; grid-template-columns: repeat(3, 1fr); grid-template-rows: repeat(3, 1fr); padding: calc(var(--ds) * .14); gap: 1px; border-radius: 22%; background: linear-gradient(145deg, #fffdf6, #e9e1cf); box-shadow: inset -2px -3px 0 rgba(0, 0, 0, .15), 0 4px 6px rgba(0, 0, 0, .45); }
+.qd-mini .qd-die { --ds: 34px; }
+.qd-die i { display: block; border-radius: 50%; }
+.qd-die i.on { background: radial-gradient(circle at 35% 35%, #444, #111); }
+.qd-die[data-v="1"] i.on, .qd-die[data-v="4"] i.on { background: radial-gradient(circle at 35% 35%, #e0304a, #8a0d22); }
+.qd-die.ghost { background: transparent; box-shadow: inset 0 0 0 2px rgba(255, 255, 255, .12); }
+.qd-die.land { animation: qdLand .45s cubic-bezier(.2, 1.5, .4, 1); }
+@keyframes qdLand { from { transform: translateY(-50px) rotate(-200deg) scale(.6); opacity: 0; } }
+.qd-die.held, .qd-die.kept { outline: 3px solid #ffd23f; outline-offset: 3px; transform: translateY(-6px); }
+
+.comptoir {
+  --zinc: #b9c2c9; --wood: #6b3f1f; --slate: #23292b; --brass: #d9a441;
+  color: #f6ecd9; gap: 6px;
+  background:
+    radial-gradient(60% 30% at 50% 0, rgba(255, 214, 140, .25), transparent 70%),
+    repeating-linear-gradient(90deg, rgba(0, 0, 0, .14) 0 3px, transparent 3px 56px),
+    linear-gradient(180deg, #4a2a14 0%, #3a200f 55%, #2a1609 100%);
+}
+.qd-lamps { position: fixed !important; inset: 0 0 auto 0; height: 60px; z-index: -1; pointer-events: none; display: flex; justify-content: space-around; max-width: none !important; }
+.qd-lamps i { width: 26px; height: 6px; margin-top: 0; border-radius: 0 0 14px 14px; background: rgba(217, 164, 65, .5); box-shadow: 0 10px 40px 14px rgba(255, 214, 140, .28); }
+.comptoir .room-bar button { color: var(--brass); border-color: #8a5a2a; background: rgba(42, 22, 9, .8); }
+.comptoir .pot-pill { color: #e8d4b8; }
+.comptoir .pot-pill b { color: #fff; }
+.qd-title { text-align: center; font-family: var(--sc); font-weight: 900; font-size: 27px; line-height: 1.1; color: #f6ecd9; letter-spacing: .08em; text-shadow: 0 2px 0 #000, 0 0 14px rgba(217, 164, 65, .5); }
+.comptoir .howto-btn { color: var(--brass); }
+.qd-slate { display: grid; grid-template-columns: 1fr 1fr; gap: 2px 10px; padding: 8px 12px; border-radius: 6px; background: var(--slate); border: 5px solid var(--wood); box-shadow: 0 4px 0 #2a1609; font-family: 'Comic Sans MS', 'Marker Felt', var(--serif); }
+.qd-slate div { display: flex; justify-content: space-between; gap: 6px; font-size: 14px; color: #e9ece9; padding: 1px 4px; border-radius: 4px; transition: .3s; }
+.qd-slate b { color: #fff; }
+.qd-slate div.hit { background: rgba(255, 210, 63, .25); box-shadow: 0 0 0 2px #ffd23f; }
+.qd-piste { position: relative; height: 128px; border-radius: 50% / 18%; background: radial-gradient(ellipse at center, #1f7a46, #0f4a2a 75%); border: 7px solid var(--wood); box-shadow: inset 0 6px 16px rgba(0, 0, 0, .6), 0 6px 0 #2a1609; display: grid; place-items: center; overflow: hidden; }
+.qd-dice { display: flex; gap: 20px; align-items: center; }
+.qd-dice.win .qd-die { animation: qdWin .6s ease 2; box-shadow: 0 0 18px #ffd23f, 0 4px 6px rgba(0, 0, 0, .45); }
+@keyframes qdWin { 50% { transform: translateY(-8px) scale(1.08); } }
+.qd-cup { position: absolute; left: 50%; top: 50%; width: 82px; height: 96px; margin: -48px 0 0 -41px; border-radius: 10px 10px 30px 30px / 10px 10px 16px 16px; background: linear-gradient(90deg, #3a1d0a, #7a4520 40%, #a2612f 55%, #4a250c); border: 3px solid #1f0f04; box-shadow: inset 0 -10px 0 rgba(0, 0, 0, .25); opacity: 0; pointer-events: none; transition: transform .35s, opacity .3s; }
+.qd-cup::before { content: ''; position: absolute; left: -4px; right: -4px; top: 10px; height: 8px; background: var(--brass); border-radius: 3px; }
+.qd-cup.shake { opacity: 1; animation: qdShake .14s linear infinite; }
+@keyframes qdShake { 25% { transform: translate(-6px, -4px) rotate(-8deg); } 75% { transform: translate(6px, 2px) rotate(8deg); } }
+.qd-cup.slam { opacity: 1; transform: rotate(180deg); }
+.qd-cup.lift { opacity: 0; transform: rotate(180deg) translateY(120px); }
+.qd-live { display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 6px; border-radius: 10px; background: rgba(42, 22, 9, .88); border: 1px solid #8a5a2a; font-size: 14px; color: #e8d4b8; text-align: center; }
+.qd-live:empty { display: none; }
+.qd-live b { color: #fff; }
+.qd-big { display: flex; flex-direction: column; align-items: center; }
+.qd-big b { font-family: var(--sc); font-size: 34px; color: #ffd23f !important; text-shadow: 0 0 16px rgba(255, 210, 63, .6); line-height: 1; }
+.qd-msg { text-align: center; min-height: 22px; font-size: 17px; line-height: 1.2; font-style: italic; }
+.qd-msg b { font-style: normal; color: #ffd23f; }
+.qd-panel { display: flex; flex-direction: column; gap: 8px; }
+.qd-bet { display: flex; flex-direction: column; gap: 6px; background: rgba(42, 22, 9, .9); border: 1px solid #8a5a2a; border-radius: 12px; padding: 10px; animation: btIn .4s ease; }
+.qd-cap { text-align: center; font-family: var(--sc); font-weight: 800; font-size: 15px; color: var(--brass); }
+.qd-note { margin: 0; text-align: center; font-size: 14px; color: #e8d4b8; line-height: 1.3; }
+.qd-note b { color: #fff; }
+.comptoir .chip-btn { background: #4a2a14; border: 2px dashed var(--brass); width: 42px; height: 42px; }
+.comptoir .bet-val b { color: #fff; font-size: 30px; }
+.comptoir .bet-val small { color: #e8d4b8; }
+.comptoir .lever { min-height: 50px; font-size: 19px; background: linear-gradient(180deg, #f0c35a, var(--brass)); color: #2a1609; border-color: #6b3f1f; animation: none !important; }
+.comptoir .lever.ghost { background: transparent; color: #e8d4b8; border-color: #8a5a2a; font-size: 17px !important; min-height: 44px; }
+.comptoir .wh { background: #3a200f; border-color: var(--brass); color: #fff; }
+.comptoir .room-end { background: rgba(42, 22, 9, .92); }
+.comptoir .end-card { background: #2a1609; border-color: var(--brass); }
+.comptoir .end-total { color: #ffd23f; }
+.comptoir .end-cap, .comptoir .end-sub { color: #e8d4b8; }
