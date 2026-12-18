@@ -9,7 +9,7 @@ const PAIRS = 8;
 const TRIES = 14;
 const PER = 3;
 // Photos : img/d17/1.jpg … 8.jpg. Tant qu'elles ne sont pas là (PHOTOS = 0), des dessins les remplacent.
-const PHOTOS = 0;
+const PHOTOS = 8;
 const DRAW = ['🐱', '♥', '🎲', '🃏', '⭐', '🍀', '💎', '🔔'];
 const face = (k) => (PHOTOS ? `<img src="img/d17/${k + 1}.jpg" alt="" draggable="false">` : `<span>${DRAW[k]}</span>`);
 
@@ -163,7 +163,7 @@ function openChalet({ api, onClose }) {
         <p>${all ? `${DEALER} : « Huit paires sur huit… t'as une mémoire d'éléphant, mon chaton. »` : `${DEALER} : « Bien joué bébé, chaque paire compte. »`}</p>
         <button class="lever end-btn">Continuer</button>
       </div>`;
-    later(() => { if (!closed) room.append(end); }, 900);
+    later(() => { if (!closed) room.append(end); }, 2600);
     if (all) { room.classList.add('flash'); later(() => room.classList.remove('flash'), 700); sfx.win(true); }
     end.querySelector('.end-btn').onclick = () => close(true);
   }
