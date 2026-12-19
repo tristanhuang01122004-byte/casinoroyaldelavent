@@ -2390,3 +2390,17 @@ body.in-intro { overflow: hidden; }
 .stade .end-card { background: #0f1b30; border-color: #ffd23f; }
 .stade .end-total { color: #ffd23f; }
 .stade .end-cap, .stade .end-sub { color: #c8d6e8; }
+
+/* ───────────── Jour 19, le salaire : les jongles (jg-) ───────────── */
+.jg-teaser { text-align: center; }
+.jg-live { display: flex; justify-content: space-around; padding: 6px; border-radius: 10px; background: rgba(11, 20, 36, .85); border: 1px solid #4a6a8a; font-size: 14px; color: #c8d6e8; }
+.jg-live span { display: flex; flex-direction: column; align-items: center; }
+.jg-live b { color: #fff; font-family: var(--sc); font-size: 17px; }
+.jg-field { position: relative; flex: 1; min-height: 300px; border-radius: 14px; overflow: hidden; touch-action: none; user-select: none; -webkit-user-select: none; -webkit-tap-highlight-color: transparent;
+  border: 3px solid rgba(244, 248, 242, .7); background: linear-gradient(180deg, rgba(11, 20, 36, .35), rgba(11, 20, 36, 0) 60%); }
+.jg-field::after { content: ''; position: absolute; left: 0; right: 0; bottom: 0; height: 4px; background: var(--chalk); opacity: .8; }
+.jg-count { position: absolute; inset: 0; display: grid; place-items: center; font-family: var(--sc); font-weight: 900; font-size: 120px; color: rgba(255, 255, 255, .14); pointer-events: none; }
+.jg-count.bump { animation: jgBump .35s ease; }
+@keyframes jgBump { 40% { color: rgba(255, 210, 63, .45); transform: scale(1.12); } }
+.jg-ball { position: absolute; left: 0; top: 0; width: 52px; height: 52px; font-size: 48px; line-height: 52px; text-align: center; pointer-events: none; will-change: transform; filter: drop-shadow(0 3px 2px rgba(0, 0, 0, .4)); }
+.jg-shadow { position: absolute; left: 0; bottom: 2px; width: 48px; height: 10px; border-radius: 50%; background: #000; opacity: .4; pointer-events: none; }
