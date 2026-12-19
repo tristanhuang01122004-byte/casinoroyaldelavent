@@ -45,7 +45,7 @@ export const DAYS = {
   16: { kind: 'case', size: 'moyenne', table: 'd16' },
   17: { kind: 'gift', salary: 'd17s', table: 'd17' },
   18: { kind: 'case', size: 'grosse',  table: 'd18' },
-  19: { kind: 'gift', salary: 'd19s', table: 'd19' }, // quiz trajets + craps
+  19: { kind: 'gift', table: 'd19' }, // tirs au but (le salaire quiz trajets viendra s'ajouter)
   20: { kind: 'case', size: 'petite',  table: 'd20' },
   21: { kind: 'gift', salary: 'd21s' },          // le bonus est caché dans une étoile
   22: { kind: 'gift', table: 'd22' },               // vide tes poches
