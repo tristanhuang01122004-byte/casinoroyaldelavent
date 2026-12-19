@@ -21,6 +21,7 @@ import { d16 } from './wheel.js';
 import { d17s } from './paires.js';
 import { d17 } from './bataille.js';
 import { d18 } from './dice421.js';
+import { d19 } from './penalty.js';
 import { ornament } from './ornaments.js';
 import { openSlotRoom, SYMBOLS } from './slot.js';
 
@@ -200,6 +201,7 @@ export const GAMES = {
   d17s,
   d17,
   d18,
+  d19,
   d14,
 };
 
