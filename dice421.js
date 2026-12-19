@@ -202,7 +202,7 @@ function openComptoir({ api, onClose }) {
     // les dés gardés restent sur la piste, les autres partent dans le gobelet
     diceEl.innerHTML = [0, 1, 2].map((i) => (prev && held[i] ? dieHTML(prev[i], 'kept') : '<span class="qd-die ghost"></span>')).join('');
     msg.innerHTML = n === 1 ? `${DEALER} te tend le gobelet…` : `Lancer ${n} sur ${THROWS}…`;
-    if (n === 2 && !r.whispered) { r.whispered = true; later(() => whisper(['secoue bien, bébé', 'je veux un 4-2-1, mon chaton', 'garde les bons, bébou', 'tu tiens le gobelet comme un pro, bébé']), 300); }
+    if (n === 2 && !r.whispered) { r.whispered = true; later(() => whisper(['allez, secoue bébé', 'garde le 4, je dis ça je dis rien', 't\'as les mains qui tremblent ou quoi ?', 'je regarde pas, promis']), 300); }
     cup.className = 'qd-cup shake';
     for (let i = 0; i < 14; i++) tone(700 + Math.random() * 500, 0.03, { type: 'square', vol: 0.05, delay: i * 0.1 });
     api.haptic([10, 40, 10, 40, 10]);
@@ -328,7 +328,7 @@ function openComptoir({ api, onClose }) {
         <div class="end-total">${d.net > 0 ? '+' : ''}${d.net}</div>
         <div class="end-sub">jetons sur les 3 parties</div>
         <ul>${d.rounds.map((r, i) => `<li><span>Partie ${i + 1}</span><span>${r.skipped ? '—' : show(r.throws.at(-1))}</span><b>${r.skipped ? '' : `${r.ret - r.bet >= 0 ? '+' : ''}${r.ret - r.bet}`}</b></li>`).join('')}</ul>
-        <p>${d.net > 0 ? `${DEALER} essuie le comptoir : « Tu lances les dés comme tu me fais tourner la tête, bébé. »` : `${DEALER} essuie le comptoir : « Viens dans mes bras bébé, on remet ça au comptoir. »`}</p>
+        <p>${d.net > 0 ? `${DEALER} essuie le comptoir : « Bon… t'as dévalisé mon comptoir, mon chaton. »` : `${DEALER} essuie le comptoir : « Les dés, c'est pas ton truc, bébou. Heureusement t'as d'autres talents. »`}</p>
         <button class="lever end-btn">Quitter le bistrot</button>
       </div>`;
     room.append(end);
