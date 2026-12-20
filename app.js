@@ -5,6 +5,7 @@ import { startFx, burst } from './fx.js';
 import { ornament, laurel } from './ornaments.js';
 import { sound, unlockAudio, setSound, music, preloadMusic, tone } from './audio.js';
 import { openIntro, introOff, invitationHTML } from './intro.js';
+import { openFinale } from './finale.js';
 
 /* ───────────── Sauvegarde ───────────── */
 const KEY_REAL = 'cra_save_v1';
@@ -391,31 +392,28 @@ function cashoutStep() {
     title: 'L\'encaissement',
     summary: () => S.final ? `Bon de ${fmtEur(S.final.euros)}` : '',
     render(el, api) {
-      if (S.final) return renderVoucher(el);
-      const pending = Object.keys(DAYS).map(Number)
-        .filter((d) => DAYS[d].kind === 'case' && !S.days[d]?.steps?.caisse?.done);
-      el.innerHTML = `
-        <p class="lead">Le casino ferme ses comptes. Tes jetons deviennent ton budget pour la soirée au casino.</p>
-        <div class="convert">
-          <div><span>${fmtTok(S.balance)}</span><small>solde</small></div>
-          <div class="arrow">→</div>
-          <div><span>${fmtEur(eur(S.balance))}</span><small>pour le casino</small></div>
-        </div>
-        <p class="muted">${CONFIG.tokensPerEuro} jetons = 1 €, plafond ${CONFIG.euroCap} €.</p>
-        ${pending.length ? `<p class="warn">Cadeaux non réglés : ${pending.join(', ')}. Après l'encaissement, ils reviennent à la croupière.</p>` : ''}
-        <button class="btn gold block">Encaisser mes jetons</button>`;
-      $('button', el).onclick = async () => {
-        const ok = await modal({
-          title: 'Encaisser ?',
-          body: '<p>C\'est définitif : plus aucune mise ni aucun achat après ça.</p>',
-          actions: [{ label: 'Pas encore', value: false }, { label: 'Encaisser', value: true, kind: 'gold' }],
+      const enter = () => {
+        unlockAudio();
+        openFinale({
+          S, haptic,
+          cash() {
+            S.final = { balance: S.balance, euros: eur(S.balance), at: Date.now() };
+            S.ledger.push({ t: Date.now(), day: 25, label: `Encaissement : bon de ${fmtEur(S.final.euros)}`, amount: 0, bal: S.balance });
+            save();
+          },
+          onClose: (cashed) => { if (cashed) api.complete(); else render(); },
         });
-        if (!ok) return;
-        S.final = { balance: S.balance, euros: eur(S.balance), at: Date.now() };
-        S.ledger.push({ t: Date.now(), day: 25, label: `Encaissement : bon de ${fmtEur(S.final.euros)}`, amount: 0, bal: S.balance });
-        haptic([30, 60, 30, 60, 80]);
-        api.complete();
       };
+      if (S.final) {
+        renderVoucher(el);
+        el.insertAdjacentHTML('beforeend', '<button class="btn ghost block replay">Revoir la fin</button>');
+        $('.replay', el).onclick = enter;
+        return;
+      }
+      el.innerHTML = `
+        <p class="lead">C'est le dernier soir : le casino ferme ses portes. On fait les comptes, et tes jetons deviennent ta mise pour la soirée au casino.</p>
+        <button class="btn gold block">Entrer pour la dernière fois</button>`;
+      $('button', el).onclick = enter;
     },
   };
 }
