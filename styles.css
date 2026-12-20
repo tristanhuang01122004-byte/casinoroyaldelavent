@@ -2685,3 +2685,52 @@ body.in-intro { overflow: hidden; }
 .ef-choice em { font-size: 10px; color: #c8d0f0; }
 .ef-choice.on { border-color: var(--gilt); background: rgba(255, 214, 90, .15); }
 .filantes.betting .ef-sky { min-height: 150px; }
+
+/* ───────────── Jour 24 : Monte-Carlo, Trente et Quarante (tq-) ───────────── */
+.tq-teaser { text-align: center; }
+.montecarlo {
+  --ivory: #f6ecd6; --gilt: #d9ad4a; --gilt-dk: #8a6a22; --felt: #123a6a; --felt-dk: #0a2244;
+  color: #fff8e6; gap: 6px;
+  background:
+    linear-gradient(90deg, transparent 0 8%, rgba(217, 173, 74, .25) 8% 8.6%, transparent 8.6% 91.4%, rgba(217, 173, 74, .25) 91.4% 92%, transparent 92%),
+    radial-gradient(60% 30% at 50% 0, rgba(255, 220, 150, .35), transparent 70%),
+    linear-gradient(180deg, #3a2414 0%, #24150b 100%);
+}
+.tq-garland { position: fixed !important; left: 0; right: 0; top: 0; height: 22px; z-index: -1; pointer-events: none; display: flex; justify-content: space-around; max-width: none !important;
+  background: radial-gradient(ellipse at 50% -40%, transparent 60%, #1f6a2a 62% 72%, transparent 74%) 0 0 / 50px 22px repeat-x; }
+.tq-garland i { width: 7px; height: 7px; border-radius: 50%; margin-top: 12px; background: var(--c); box-shadow: 0 0 8px var(--c); animation: vyTw 1.6s ease-in-out var(--t) infinite alternate; }
+.montecarlo .room-bar button { color: var(--gilt); border-color: var(--gilt-dk); background: rgba(36, 21, 11, .85); }
+.montecarlo .pot-pill { color: #e8d8b8; }
+.montecarlo .pot-pill b { color: #fff; }
+.tq-title { text-align: center; font-family: var(--sc); font-weight: 900; font-size: 28px; line-height: 1; color: var(--gilt); letter-spacing: .06em; text-shadow: 0 2px 0 #000, 0 0 16px rgba(217, 173, 74, .45); }
+.tq-title small { display: block; margin-top: 2px; font-family: var(--serif); font-weight: 400; font-style: italic; font-size: 14px; letter-spacing: .02em; color: var(--ivory); text-shadow: none; }
+.montecarlo .howto-btn { color: var(--gilt); border-color: var(--gilt-dk); }
+.tq-table { display: flex; flex-direction: column; gap: 8px; padding: 10px; border-radius: 60px / 26px; background: radial-gradient(ellipse at 50% 40%, #1d528e, var(--felt) 60%, var(--felt-dk)); border: 5px solid var(--gilt); box-shadow: 0 0 0 3px #3a2414, 0 10px 24px rgba(0, 0, 0, .5); }
+.tq-row { display: grid; grid-template-columns: 66px 1fr; align-items: center; gap: 6px; min-height: 66px; padding: 4px 6px; border-radius: 12px; border: 2px solid transparent; transition: .3s; }
+.tq-row.mine { border-color: rgba(217, 173, 74, .6); background: rgba(217, 173, 74, .08); }
+.tq-row.win { border-color: var(--gilt); box-shadow: 0 0 16px rgba(217, 173, 74, .6); background: rgba(217, 173, 74, .18); }
+.tq-row.lose { opacity: .55; }
+.tq-lab { display: flex; flex-direction: column; align-items: center; gap: 2px; }
+.tq-lab b { font-family: var(--sc); font-size: 16px; letter-spacing: .06em; }
+.tq-row[data-s="noir"] .tq-lab b { color: #fff; } .tq-row[data-s="rouge"] .tq-lab b { color: #ff6a7a; }
+.tq-sum { min-width: 46px; text-align: center; padding: 1px 6px; border-radius: 8px; background: var(--ivory); color: #24150b; font-family: var(--sc); font-weight: 900; font-size: 20px; }
+.tq-sum.pop { animation: jgBump .5s ease; }
+.tq-cards { display: flex; flex-wrap: nowrap; }
+.tq-card { flex: none; width: 34px; height: 50px; margin-left: -6px; border-radius: 5px; background: #fff; border: 1px solid #bbb; box-shadow: -2px 0 4px rgba(0, 0, 0, .25); color: #111; display: flex; flex-direction: column; align-items: center; justify-content: center; line-height: 1; animation: dealIn .35s cubic-bezier(.2, 1.2, .4, 1) both; }
+.tq-card:first-child { margin-left: 0; }
+.tq-card.red { color: #c0102a; }
+.tq-card b { font-family: var(--sc); font-size: 16px; }
+.tq-card i { font-style: normal; font-size: 15px; }
+.tq-live { display: flex; justify-content: space-around; padding: 6px; border-radius: 10px; background: rgba(36, 21, 11, .9); border: 1px solid var(--gilt-dk); font-size: 13px; text-align: center; }
+.tq-live:empty { display: none; }
+.tq-live span { display: flex; flex-direction: column; }
+.tq-live b { color: var(--gilt); font-family: var(--sc); font-size: 16px; }
+.montecarlo .pn-msg b { color: var(--gilt); }
+.tq-bet { background: rgba(36, 21, 11, .92); border-color: var(--gilt-dk); }
+.tq-sides { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.tq-side { display: flex; flex-direction: column; align-items: center; padding: 8px 4px; border-radius: 10px; border: 2px solid rgba(255, 255, 255, .25); font: inherit; color: #fff; }
+.tq-side.noir { background: #1a1a1a; } .tq-side.rouge { background: #8a1020; }
+.tq-side b { font-family: var(--sc); font-size: 19px; color: #fff; }
+.tq-side small { font-size: 11px; color: #e8d8b8; }
+.tq-side.on { border-color: var(--gilt); box-shadow: 0 0 12px rgba(217, 173, 74, .7); }
+.montecarlo.betting .tq-table { opacity: .55; }
