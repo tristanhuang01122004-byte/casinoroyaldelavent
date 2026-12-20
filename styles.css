@@ -2451,3 +2451,51 @@ body.in-intro { overflow: hidden; }
 .hp-pn small { font-size: 11px; color: #ffd23f; font-style: italic; }
 .hp-odd { font-family: var(--sc); font-size: 17px; text-align: right; display: flex; flex-direction: column; line-height: 1.05; }
 .hp-odd small { font-family: var(--serif); font-size: 11px; color: #c8d6e8; }
+
+/* ───────────── Jour 20 : le Lounge, vidéo poker (vp-) ───────────── */
+.vp-teaser { text-align: center; }
+.vegas {
+  --neon: #ff3fa4; --cyan: #3ff0ff; --vp-blue: #0a1a8c; --vp-yel: #ffe14a;
+  color: #fdf0ff; gap: 7px;
+  background:
+    radial-gradient(60% 30% at 50% 0, rgba(255, 63, 164, .35), transparent 70%),
+    radial-gradient(circle at 20% 80%, rgba(63, 240, 255, .12) 0 2px, transparent 3px) 0 0 / 34px 34px,
+    radial-gradient(circle at 70% 30%, rgba(255, 63, 164, .12) 0 2px, transparent 3px) 0 0 / 46px 46px,
+    linear-gradient(180deg, #1a0526 0%, #2a0838 55%, #12031c 100%);
+}
+.vegas .room-bar button { color: var(--cyan); border-color: var(--cyan); background: rgba(18, 3, 28, .8); }
+.vegas .pot-pill { color: #e8c8f5; }
+.vegas .pot-pill b { color: #fff; }
+.vp-title { text-align: center; font-family: var(--sc); font-weight: 900; font-size: 30px; line-height: 1; letter-spacing: .06em; color: #fff;
+  text-shadow: 0 0 6px var(--neon), 0 0 16px var(--neon), 0 0 30px var(--neon); animation: vpFlicker 6s infinite; }
+.vp-title span { color: #fff; text-shadow: 0 0 6px var(--cyan), 0 0 16px var(--cyan), 0 0 30px var(--cyan); }
+@keyframes vpFlicker { 0%, 92%, 96%, 100% { opacity: 1; } 94% { opacity: .55; } }
+.vegas .howto-btn { color: var(--cyan); border-color: rgba(63, 240, 255, .5); }
+.vp-machine { display: flex; flex-direction: column; gap: 8px; padding: 8px; border-radius: 14px; background: var(--vp-blue); border: 4px solid #c9c9d6; box-shadow: 0 0 0 3px #555, 0 0 24px rgba(255, 63, 164, .35); }
+.vp-pay { display: grid; grid-template-columns: 1fr 1fr; gap: 1px 8px; font-size: 11px; color: var(--vp-yel); font-family: var(--sc); letter-spacing: .02em; }
+.vp-pay div { display: flex; justify-content: space-between; padding: 1px 4px; border-radius: 3px; }
+.vp-pay div:last-child { grid-column: 1 / -1; }
+.vp-pay b { color: #fff; margin-left: 4px; }
+.vp-pay div.on { background: var(--vp-yel); color: var(--vp-blue); }
+.vp-pay div.on b { color: var(--vp-blue); }
+.vp-hand { display: grid; grid-template-columns: repeat(5, 1fr); gap: 5px; }
+.vp-card { position: relative; aspect-ratio: 5 / 7; padding: 0; border: 0; background: none; perspective: 500px; -webkit-tap-highlight-color: transparent; }
+.vp-in { position: relative; width: 100%; height: 100%; transform-style: preserve-3d; transition: transform .35s ease; }
+.vp-card.up .vp-in { transform: rotateY(180deg); }
+.vp-back, .vp-front { position: absolute; inset: 0; border-radius: 6px; -webkit-backface-visibility: hidden; backface-visibility: hidden; }
+.vp-back { border: 2px solid #fff; background: repeating-linear-gradient(45deg, var(--neon) 0 4px, #7a0f52 4px 8px); }
+.vp-front { transform: rotateY(180deg); background: #fff; border: 2px solid #fff; color: #111; display: flex; flex-direction: column; align-items: center; justify-content: center; line-height: 1; }
+.vp-front.red { color: #d0103a; }
+.vp-front b { position: absolute; left: 4px; top: 3px; font-family: var(--sc); font-size: 17px; }
+.vp-front i { position: absolute; left: 5px; top: 21px; font-style: normal; font-size: 12px; }
+.vp-front em { font-style: normal; font-size: 30px; margin-top: 10px; }
+.vp-hold { position: absolute; left: 50%; bottom: -17px; transform: translateX(-50%); font-family: var(--sc); font-size: 10px; letter-spacing: .05em; color: var(--vp-yel); opacity: 0; transition: .15s; }
+.vp-card.held .vp-hold { opacity: 1; }
+.vp-card.held .vp-front { border-color: var(--vp-yel); box-shadow: 0 0 10px var(--vp-yel); }
+.vp-card.held .vp-in { transform: rotateY(180deg) translateY(-5px); }
+.vp-card.win .vp-front { border-color: var(--cyan); box-shadow: 0 0 12px var(--cyan); }
+.vp-live { margin-top: 14px; text-align: center; font-size: 13px; line-height: 1.3; color: #d9e0ff; min-height: 17px; }
+.vp-live b { color: var(--vp-yel); }
+.vegas.betting .vp-hand, .vegas.betting .vp-live { display: none; }
+.vegas .pn-msg b { color: var(--vp-yel); }
+.vp-bet { background: rgba(18, 3, 28, .85); border-color: rgba(255, 63, 164, .6); }
