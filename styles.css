@@ -2632,3 +2632,56 @@ body.in-intro { overflow: hidden; }
 .lucky .pn-msg b { color: var(--gold); }
 .vt-bet { background: rgba(13, 63, 30, .92); border-color: #4a8a5a; }
 .lucky.betting .vt-coat { opacity: .5; }
+
+/* ───────────── Jour 23 : le ciel (et- salaire, ef- table) ───────────── */
+.et-teaser { text-align: center; }
+.ciel {
+  --night: #0a1030; --night-dk: #04061a; --star: #fff6c8; --gilt: #ffd65a;
+  color: #eef1ff; gap: 6px;
+  background: radial-gradient(80% 40% at 50% 100%, rgba(60, 80, 160, .45), transparent 70%), linear-gradient(180deg, var(--night-dk) 0%, var(--night) 60%, #1a2050 100%);
+}
+.et-sky { position: fixed !important; inset: 0; z-index: -1; pointer-events: none; max-width: none !important; }
+.et-sky i { position: absolute; left: var(--x); top: var(--y); width: var(--s); height: var(--s); border-radius: 50%; background: #fff; animation: vyTw var(--d) ease-in-out infinite alternate; }
+.et-moon { position: fixed !important; right: 26px; bottom: 110px; width: 44px; height: 44px; border-radius: 50%; box-shadow: -10px 4px 0 0 var(--star); z-index: -1; pointer-events: none; filter: drop-shadow(0 0 10px rgba(255, 246, 200, .5)); }
+.ciel .room-bar button { color: var(--star); border-color: #4a5a9a; background: rgba(4, 6, 26, .8); }
+.ciel .pot-pill { color: #c8d0f0; }
+.ciel .pot-pill b { color: #fff; }
+.et-title { text-align: center; font-family: var(--sc); font-weight: 900; font-size: 27px; color: var(--star); letter-spacing: .08em; text-shadow: 0 0 14px rgba(255, 246, 200, .6); }
+.ciel .howto-btn { color: var(--star); border-color: #4a5a9a; }
+.et-live, .ef-live { display: flex; justify-content: space-around; padding: 6px; border-radius: 10px; background: rgba(4, 6, 26, .85); border: 1px solid #4a5a9a; font-size: 13px; text-align: center; }
+.et-live span, .ef-live span { display: flex; flex-direction: column; align-items: center; }
+.et-live b, .ef-live b { color: var(--gilt); font-family: var(--sc); font-size: 16px; }
+.ef-live:empty { display: none; }
+.ef-live small { font-size: 11px; color: #9aa4d0; }
+.ef-live span.mine { color: #fff; border: 1px solid var(--gilt); border-radius: 8px; padding: 0 8px; }
+.et-field { position: relative; flex: 1; min-height: 330px; }
+.et-star { position: absolute; width: 50px; height: 50px; margin: -25px 0 0 -25px; padding: 0; border: 0; background: none; -webkit-tap-highlight-color: transparent; }
+.et-shape { display: block; font-size: 42px; line-height: 50px; color: var(--star); text-shadow: 0 0 12px rgba(255, 246, 200, .8); animation: etTw 2.4s ease-in-out var(--t) infinite alternate; transition: transform .5s, color .3s; }
+@keyframes etTw { from { transform: scale(.85); opacity: .75; } to { transform: scale(1.05); opacity: 1; } }
+.et-val { position: absolute; inset: 0; display: grid; place-items: center; padding-top: 4px; font-family: var(--sc); font-size: 15px; color: #1a1a40; pointer-events: none; }
+.et-star.pulling .et-shape { animation: none; transform: scale(1.5) rotate(180deg); color: #fff; }
+.et-star.picked .et-shape { animation: none; transform: scale(1.25); color: #9fd6ff; text-shadow: 0 0 16px #9fd6ff; }
+.et-star.gold .et-shape { animation: none; transform: scale(1.4); color: var(--gilt); text-shadow: 0 0 22px var(--gilt), 0 0 40px #ffb000; }
+.et-star.shown .et-shape { opacity: .45; transform: scale(.9); }
+.et-star.shown.gold .et-shape { opacity: 1; animation: pnCall 1s ease-in-out infinite; }
+.ciel .pn-msg b { color: var(--gilt); }
+.ef-sky { position: relative; flex: 1; min-height: 240px; border-radius: 14px; overflow: hidden; border: 1px solid #2a3570; background: radial-gradient(ellipse at 50% 120%, rgba(60, 80, 160, .35), transparent 60%); }
+.ef-count { position: absolute; left: 50%; bottom: 26px; transform: translateX(-50%); display: flex; flex-direction: column; align-items: center; }
+.ef-count b { font-family: var(--sc); font-size: 64px; line-height: 1; color: #fff; text-shadow: 0 0 20px rgba(255, 246, 200, .7); }
+.ef-count small { font-size: 13px; color: #c8d0f0; }
+.ef-count.bump b { animation: jgBump .4s ease; }
+.ef-clock { position: absolute; left: 12px; right: 12px; bottom: 8px; height: 5px; border-radius: 3px; background: rgba(255, 255, 255, .15); overflow: hidden; }
+.ef-clock i { display: block; height: 100%; background: var(--star); transform-origin: left; }
+.hurry .ef-clock i { background: #ff7a5a; }
+.ef-shoot { position: absolute; width: 120px; height: 2px; border-radius: 2px; background: linear-gradient(90deg, transparent, #fff); transform: rotate(calc(var(--dir) * -25deg)) scaleX(calc(var(--dir) * 1)); animation: efShoot 1.1s ease-out forwards; filter: drop-shadow(0 0 6px #fff); }
+.ef-shoot::after { content: ''; position: absolute; right: -2px; top: -3px; width: 8px; height: 8px; border-radius: 50%; background: #fff; box-shadow: 0 0 10px 3px #fff6c8; }
+@keyframes efShoot { 0% { opacity: 0; translate: 0 0; } 15% { opacity: 1; } 100% { opacity: 0; translate: calc(var(--dir) * 140px) 60px; } }
+.ef-bet { background: rgba(4, 6, 26, .9); border-color: #4a5a9a; }
+.ef-choices { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+.ef-choice { display: flex; flex-direction: column; align-items: center; gap: 1px; padding: 6px 2px; border-radius: 10px; border: 2px solid rgba(255, 255, 255, .25); background: rgba(255, 255, 255, .06); color: #eef1ff; font: inherit; }
+.ef-choice b { font-family: var(--sc); font-size: 15px; color: #fff; }
+.ef-choice small { font-size: 11px; color: #9aa4d0; }
+.ef-choice span { font-family: var(--sc); font-size: 18px; color: var(--gilt); }
+.ef-choice em { font-size: 10px; color: #c8d0f0; }
+.ef-choice.on { border-color: var(--gilt); background: rgba(255, 214, 90, .15); }
+.filantes.betting .ef-sky { min-height: 150px; }
