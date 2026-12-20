@@ -23,7 +23,15 @@ import { d17 } from './bataille.js';
 import { d18 } from './dice421.js';
 import { d19 } from './penalty.js';
 import { d19s } from './jongles.js';
-import { d20 } from './hippodrome.js';
+import { d20 as d20h } from './hippodrome.js';
+import { d20v } from './videopoker.js';
+// Jour 20 : l'hippodrome a été remplacé par le vidéo poker ; une partie d'hippodrome déjà commencée reste affichée telle quelle.
+const isHippo = (d) => (d.rounds || []).some((r) => r.order);
+const d20 = {
+  title: d20v.title,
+  summary: (d) => (isHippo(d) ? d20h : d20v).summary(d),
+  render: (el, api) => (isHippo(api.data) ? d20h : d20v).render(el, api),
+};
 import { ornament } from './ornaments.js';
 import { openSlotRoom, SYMBOLS } from './slot.js';
 
