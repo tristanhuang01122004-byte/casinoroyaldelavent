@@ -26,6 +26,8 @@ import { d19s } from './jongles.js';
 import { d20 as d20h } from './hippodrome.js';
 import { d20v } from './videopoker.js';
 import { d22 } from './voyante.js';
+import { d21s } from './trefle.js';
+import { d21 } from './poches.js';
 // Jour 20 : l'hippodrome a été remplacé par le vidéo poker ; une partie d'hippodrome déjà commencée reste affichée telle quelle.
 const isHippo = (d) => (d.rounds || []).some((r) => r.order);
 const d20 = {
@@ -216,6 +218,8 @@ export const GAMES = {
   d19s,
   d20,
   d22,
+  d21s,
+  d21,
   d14,
 };
 

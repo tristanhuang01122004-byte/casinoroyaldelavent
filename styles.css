@@ -2565,3 +2565,70 @@ body.in-intro { overflow: hidden; }
 .vy-ff .vy-face { border-width: 3px; border-radius: 12px; box-shadow: 0 0 40px rgba(232, 196, 106, .7); }
 .vy-reveal.turn .vy-flip { transform: rotateY(180deg); }
 .vy-say { min-height: 44px; max-width: 290px; text-align: center; font-style: italic; font-size: 18px; color: #fff; text-shadow: 0 1px 4px #000; }
+
+/* ───────────── Jour 21, le salaire : le pré porte-bonheur (tf-) ───────────── */
+.tf-teaser { text-align: center; }
+.pre {
+  --leaf: #2f8a3a; --sun: #ffe27a;
+  color: #fffbe8; gap: 6px;
+  background: radial-gradient(70% 30% at 80% 0, rgba(255, 226, 122, .55), transparent 70%), linear-gradient(180deg, #8fd3f4 0%, #b9e6c0 26%, #5aa84a 27%, #3f8a34 100%);
+}
+.pre .room-bar button { color: #1f4a1a; border-color: #1f4a1a; background: rgba(255, 251, 232, .9); }
+.pre .pot-pill { color: #1f4a1a; background: rgba(255, 251, 232, .9); }
+.pre .pot-pill b { color: #1f6a2a; }
+.tf-title { align-self: center; padding: 2px 16px 4px; border-radius: 30px; background: #1f6a2a; border: 3px solid #fffbe8; font-family: var(--sc); font-weight: 900; font-size: 21px; color: var(--sun); letter-spacing: .05em; }
+.pre .howto-btn { color: #1f4a1a; background: rgba(255, 251, 232, .85); border-color: #1f4a1a; }
+.tf-live { display: flex; justify-content: space-around; padding: 6px; border-radius: 10px; background: rgba(20, 60, 20, .85); border: 1px solid #fffbe8; font-size: 14px; }
+.tf-live span { display: flex; flex-direction: column; align-items: center; }
+.tf-live b { color: var(--sun); font-family: var(--sc); font-size: 17px; }
+.tf-timer { height: 8px; border-radius: 4px; background: rgba(0, 0, 0, .3); overflow: hidden; }
+.tf-timer i { display: block; height: 100%; background: var(--sun); transform-origin: left; }
+.pre.hurry .tf-timer i { background: #ff5a3a; }
+.tf-field { flex: 1; min-height: 300px; display: grid; grid-template-columns: repeat(var(--cols, 7), 1fr); grid-template-rows: repeat(var(--rows, 6), 1fr); padding: 6px; border-radius: 14px; background: radial-gradient(circle at 30% 30%, #6cbf58, #4a9a3c); border: 3px solid #fffbe8; touch-action: manipulation; }
+.tf-gap { display: block; }
+.tf-c { padding: 0; border: 0; background: none; position: relative; -webkit-tap-highlight-color: transparent; transform: translate(var(--jx), var(--jy)) scale(var(--s)); }
+.tf-c svg { width: 100%; height: 100%; display: block; }
+.tf-c.ok svg { filter: drop-shadow(0 0 6px #ffe27a) brightness(1.25); }
+.tf-c.ok::after { content: ''; position: absolute; inset: 6%; border-radius: 50%; border: 3px solid #ffe27a; }
+.tf-c.no { animation: tfNo .35s; }
+@keyframes tfNo { 25% { transform: translate(calc(var(--jx) - 4px), var(--jy)) scale(var(--s)); } 75% { transform: translate(calc(var(--jx) + 4px), var(--jy)) scale(var(--s)); } }
+.tf-c.miss::after { content: ''; position: absolute; inset: 4%; border-radius: 50%; border: 3px dashed #fff; animation: pnCall 1s ease-in-out infinite; }
+.tf-ready { grid-column: 1 / -1; grid-row: 1 / -1; display: grid; place-items: center; font-size: 90px; }
+.pre .pn-msg b { color: var(--sun); }
+
+/* ───────────── Jour 21, la table : vide tes poches (vt-) ───────────── */
+.vt-teaser { text-align: center; }
+.lucky {
+  --clover: #1f7a3c; --clover-dk: #0d3f1e; --gold: #f2c14e;
+  color: #f4fff0; gap: 6px;
+  background: radial-gradient(60% 30% at 50% 10%, rgba(242, 193, 78, .3), transparent 70%), linear-gradient(180deg, #145a2c 0%, var(--clover-dk) 100%);
+}
+.vt-deco { position: fixed !important; inset: 0; z-index: -1; pointer-events: none; max-width: none !important; }
+.vt-deco i { position: absolute; left: var(--x); top: var(--y); font-style: normal; font-size: 22px; opacity: .14; transform: rotate(var(--r)); font-family: var(--sc); color: var(--gold); }
+.lucky .room-bar button { color: var(--gold); border-color: var(--gold); background: rgba(13, 63, 30, .8); }
+.lucky .pot-pill { color: #cfe8d4; }
+.lucky .pot-pill b { color: #fff; }
+.vt-title { text-align: center; font-family: var(--sc); font-weight: 900; font-size: 26px; color: var(--gold); letter-spacing: .06em; text-shadow: 0 2px 0 #000, 0 0 14px rgba(242, 193, 78, .5); }
+.lucky .howto-btn { color: var(--gold); border-color: rgba(242, 193, 78, .5); }
+.vt-ladder span { background: rgba(13, 63, 30, .8); border-color: #4a8a5a; color: #cfe8d4; }
+.vt-coat { position: relative; align-self: center; width: 250px; height: 200px; border-radius: 30px 30px 14px 14px; background: linear-gradient(90deg, #6a1f2f 0 49%, #4a1420 49% 51%, #6a1f2f 51%); border: 3px solid #2a0a12; box-shadow: inset 0 -10px 0 rgba(0, 0, 0, .15); }
+.vt-collar { position: absolute; left: 50%; top: -3px; width: 90px; height: 50px; margin-left: -45px; background: linear-gradient(135deg, transparent 49%, #2a0a12 50% 53%, #8a2a3f 54%) left / 50% 100% no-repeat, linear-gradient(225deg, transparent 49%, #2a0a12 50% 53%, #8a2a3f 54%) right / 50% 100% no-repeat; }
+.vt-buttons { position: absolute; left: 50%; top: 60px; display: flex; flex-direction: column; gap: 26px; margin-left: -6px; }
+.vt-buttons i { width: 12px; height: 12px; border-radius: 50%; background: var(--gold); border: 2px solid #7a5a12; }
+.vt-pocket { position: absolute; top: 108px; width: 84px; height: 62px; padding: 0; border-radius: 4px 4px 22px 22px; border: 3px dashed #c98a9a; background: #561826; color: #fff; -webkit-tap-highlight-color: transparent; transition: transform .2s, opacity .3s; }
+.vt-pocket.l { left: 18px; } .vt-pocket.r { right: 18px; }
+.picking .vt-pocket { border-color: var(--gold); box-shadow: 0 0 14px rgba(242, 193, 78, .7); animation: pnCall 1.2s ease-in-out infinite; }
+.vt-pocket.shake { animation: vtShake .15s linear infinite; }
+@keyframes vtShake { 25% { transform: rotate(-4deg); } 75% { transform: rotate(4deg); } }
+.vt-out { position: absolute; left: 50%; top: -6px; transform: translate(-50%, 0) scale(.3); font-size: 44px; line-height: 1; opacity: 0; transition: transform .5s cubic-bezier(.2, 1.6, .4, 1), opacity .3s; }
+.vt-pocket.open .vt-out { transform: translate(-50%, -62px) scale(1); opacity: 1; }
+.vt-pocket.win { border-style: solid; border-color: var(--gold); }
+.vt-pocket.hole { background: #2a0a12; }
+.vt-pocket.ghost .vt-out { opacity: .5; }
+.vt-pocket.dim { opacity: .6; }
+.vt-live { display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 6px; border-radius: 10px; background: rgba(13, 63, 30, .9); border: 1px solid #4a8a5a; font-size: 14px; text-align: center; }
+.vt-live:empty { display: none; }
+.vt-live b { color: var(--gold); }
+.lucky .pn-msg b { color: var(--gold); }
+.vt-bet { background: rgba(13, 63, 30, .92); border-color: #4a8a5a; }
+.lucky.betting .vt-coat { opacity: .5; }
