@@ -2801,7 +2801,7 @@ body.in-intro { overflow: hidden; }
 .fn-hint { font-style: italic; color: #ddd; margin-top: 8px; }
 .fn-inv { width: 100%; }
 .fn-inv .inv-amount { font-size: 34px !important; }
-.fn-letter { width: 100%; background: #fff; color: var(--ink); border-radius: 8px; padding: 18px 18px 14px; border-left: 6px solid var(--red); text-align: left; min-height: 340px; }
+.fn-letter { width: 100%; background: #fff; color: var(--ink); border-radius: 8px; padding: 18px 18px 14px; border-left: 6px solid var(--red); text-align: left; min-height: 280px; }
 .fn-letter p, .fn-sign { opacity: 0; transform: translateY(8px); transition: opacity 1s, transform 1s; margin: 0 0 10px; font-size: 19px; font-style: italic; }
 .fn-letter p.in, .fn-sign.in { opacity: 1; transform: none; }
 .fn-sign { text-align: right; font-size: 26px; color: var(--red); transform: rotate(-4deg) translateY(8px); }

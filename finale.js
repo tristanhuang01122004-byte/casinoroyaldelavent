@@ -10,11 +10,10 @@ const DEALER = 'Croupichaton';
 const LAST = 24;
 
 const LETTER = [
-  'Voilà, c\'est la fin, mon chaton.',
-  '24 jours de jetons, de mises un peu folles et de cadeaux à ouvrir.',
-  'T\'as joué comme un vrai flambeur… et des fois comme un bébé chat, hein.',
-  'Le casino ferme ses portes ce soir, mais notre soirée à nous, elle commence bientôt.',
-  'Joyeux Noël, bébé.',
+  'Voilà, c\'est fini bébé.',
+  'J\'espère que t\'as bien aimé ce mois plein de jeux et d\'adrénaline.',
+  'Le Casino Royal de l\'Avent ferme maintenant ses portes…',
+  'C\'est parti pour le vrai casino maintenant\u00a0!',
 ];
 
 const fmtEur = (v) => v.toLocaleString('fr-FR', { style: 'currency', currency: 'EUR' });
