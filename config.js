@@ -47,7 +47,7 @@ export const DAYS = {
   18: { kind: 'case', size: 'grosse',  table: 'd18' },
   19: { kind: 'gift', salary: 'd19s', table: 'd19' }, // jongles + tirs au but
   20: { kind: 'case', size: 'petite',  table: 'd20' },
-  21: { kind: 'gift', table: 'd21' },               // jour jackpot, thème « lucky »
+  21: { kind: 'gift', salary: 'd21s', jackpot: true, table: 'd21' }, // thème « lucky »
   22: { kind: 'case', size: 'grosse',  table: 'd22' },
   23: { kind: 'gift', salary: 'd23s' },          // le bonus est caché dans une étoile
   24: { kind: 'case', size: 'moyenne', table: 'd24' },
