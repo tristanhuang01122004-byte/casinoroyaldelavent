@@ -49,7 +49,7 @@ export const DAYS = {
   20: { kind: 'case', size: 'petite',  table: 'd20' },
   21: { kind: 'gift', salary: 'd21s', jackpot: true, table: 'd21' }, // thème « lucky »
   22: { kind: 'case', size: 'grosse',  table: 'd22' },
-  23: { kind: 'gift', salary: 'd23s' },          // le bonus est caché dans une étoile
+  23: { kind: 'gift', salary: 'd23s', table: 'd23' }, // les étoiles + les étoiles filantes
   24: { kind: 'case', size: 'moyenne', table: 'd24' },
   25: { kind: 'final' },             // l'encaissement
 };
