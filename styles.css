@@ -2499,3 +2499,69 @@ body.in-intro { overflow: hidden; }
 .vegas.betting .vp-hand, .vegas.betting .vp-live { display: none; }
 .vegas .pn-msg b { color: var(--vp-yel); }
 .vp-bet { background: rgba(18, 3, 28, .85); border-color: rgba(255, 63, 164, .6); }
+
+/* ───────────── Jour 22 : la Voyante (vy-) ───────────── */
+.vy-teaser { text-align: center; }
+.voyante {
+  --vel: #2b0d3f; --vel-dk: #14051f; --or: #e8c46a; --or-dk: #8a6a22; --mist: #b8a6ff;
+  color: #f4eaff; gap: 6px;
+  background:
+    radial-gradient(55% 28% at 50% 24%, rgba(184, 166, 255, .28), transparent 70%),
+    repeating-linear-gradient(90deg, rgba(0, 0, 0, .18) 0 14px, rgba(255, 255, 255, .02) 14px 30px),
+    linear-gradient(180deg, #3a1352 0%, var(--vel) 50%, var(--vel-dk) 100%);
+  transition: filter .4s;
+}
+.voyante.dark { filter: brightness(.45) saturate(.4); }
+.vy-stars { position: fixed !important; inset: 0; z-index: -1; pointer-events: none; max-width: none !important; }
+.vy-stars i { position: absolute; left: var(--x); top: var(--y); width: 3px; height: 3px; border-radius: 50%; background: #fff; animation: vyTw var(--d) ease-in-out infinite alternate; }
+@keyframes vyTw { from { opacity: .15; } to { opacity: .9; } }
+.voyante .room-bar button { color: var(--or); border-color: var(--or-dk); background: rgba(20, 5, 31, .8); }
+.voyante .pot-pill { color: #d9c8ee; }
+.voyante .pot-pill b { color: #fff; }
+.vy-title { text-align: center; font-family: var(--sc); font-weight: 900; font-size: 27px; line-height: 1.1; letter-spacing: .1em; color: var(--or); text-shadow: 0 2px 0 #000, 0 0 16px rgba(184, 166, 255, .6); }
+.voyante .howto-btn { color: var(--or); border-color: var(--or-dk); }
+.vy-ball { position: relative; align-self: center; width: 96px; height: 100px; }
+.vy-glass { position: absolute; left: 4px; top: 0; width: 88px; height: 88px; border-radius: 50%; display: grid; place-content: center; text-align: center;
+  background: radial-gradient(circle at 35% 30%, rgba(255, 255, 255, .85) 0 6%, rgba(220, 200, 255, .55) 18%, rgba(120, 80, 220, .55) 55%, rgba(40, 10, 80, .9) 100%);
+  box-shadow: 0 0 26px rgba(184, 166, 255, .7); animation: vyPulse 3s ease-in-out infinite; }
+@keyframes vyPulse { 50% { box-shadow: 0 0 40px rgba(184, 166, 255, .95); } }
+.vy-mult { font-family: var(--sc); font-size: 22px; color: #fff; text-shadow: 0 0 8px #8a5cff; line-height: 1; }
+.vy-gain { font-size: 11px; color: #f4eaff; }
+.vy-ball.dead .vy-glass { background: radial-gradient(circle at 35% 30%, #777 0 6%, #333 50%, #000 100%); box-shadow: 0 0 20px #000; }
+.vy-foot { position: absolute; left: 22px; bottom: 0; width: 52px; height: 16px; border-radius: 6px 6px 3px 3px; background: linear-gradient(180deg, var(--or), var(--or-dk)); }
+.vy-spread { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; padding: 0 14px; }
+.vy-slot { display: flex; flex-direction: column; align-items: center; gap: 3px; font-size: 12px; color: #d9c8ee; font-style: italic; }
+.vy-sc { width: 74px; height: 112px; border-radius: 8px; border: 2px dashed rgba(232, 196, 106, .45); }
+.vy-slot.next .vy-sc { border-color: var(--or); box-shadow: 0 0 12px rgba(232, 196, 106, .6); animation: pnCall 1.2s ease-in-out infinite; }
+.vy-slot.filled .vy-sc { border: 0; }
+.vy-face { width: 100%; height: 100%; border-radius: 8px; border: 2px solid var(--or); background: linear-gradient(180deg, #fbf3df, #ecdcb4); color: #2b0d3f; display: flex; flex-direction: column; align-items: center; justify-content: space-between; padding: 4px 2px; text-align: center; }
+.vy-face em { font-style: normal; font-family: var(--sc); font-size: 11px; }
+.vy-face i { font-style: normal; font-size: 30px; line-height: 1; }
+.vy-face b { font-size: 10px; line-height: 1.1; }
+.vy-face u { text-decoration: none; font-family: var(--sc); font-weight: 900; font-size: 15px; }
+.vy-face.good u { color: #1f8a3c; } .vy-face.bad u { color: #b3122e; } .vy-face.death { background: linear-gradient(180deg, #3a3a3a, #111); color: #eee; } .vy-face.death u { color: #ff5a5a; }
+.vy-face.big { padding: 10px 6px; }
+.vy-face.big em { font-size: 18px; } .vy-face.big i { font-size: 70px; } .vy-face.big b { font-size: 19px; } .vy-face.big u { font-size: 30px; }
+.vy-fan { position: relative; height: 122px; }
+.vy-fan:empty { display: none; }
+.vy-back { position: absolute; left: calc(50% - 17px + (var(--k) - 5) * 27px); top: calc(var(--row) * 58px + 6px); width: 34px; height: 52px; padding: 0; border-radius: 5px; border: 2px solid var(--or);
+  background: radial-gradient(circle, var(--or) 0 3px, transparent 4px) center / 100% 100% no-repeat, repeating-linear-gradient(45deg, #4a1a6a 0 4px, #2b0d3f 4px 8px);
+  transform: rotate(var(--a)); transition: transform .2s, opacity .3s; -webkit-tap-highlight-color: transparent; }
+.vy-back:active { transform: rotate(var(--a)) translateY(-8px); }
+.vy-back.gone { opacity: 0; pointer-events: none; transform: rotate(var(--a)) translateY(-30px) scale(.7); }
+.vy-live { text-align: center; padding: 5px; border-radius: 10px; background: rgba(20, 5, 31, .85); border: 1px solid var(--or-dk); font-size: 13px; }
+.vy-live:empty { display: none; }
+.vy-live b { color: var(--or); }
+.voyante .pn-msg b { color: var(--or); }
+.vy-bet { background: rgba(20, 5, 31, .9); border-color: var(--or-dk); }
+.voyante.betting .vy-spread { opacity: .35; }
+.vy-reveal { position: fixed; inset: 0; z-index: 30; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px; background: rgba(10, 2, 18, .72); animation: btIn .3s ease; }
+.vy-reveal.out { opacity: 0; transition: opacity .3s; }
+.vy-flip { position: relative; width: 170px; height: 262px; perspective: 900px; transform-style: preserve-3d; transition: transform .7s cubic-bezier(.3, 1.3, .4, 1); animation: vyFloat 1.2s ease-in-out infinite alternate; }
+@keyframes vyFloat { to { margin-top: -10px; } }
+.vy-fb, .vy-ff { position: absolute; inset: 0; -webkit-backface-visibility: hidden; backface-visibility: hidden; border-radius: 12px; }
+.vy-fb { border: 3px solid var(--or); background: radial-gradient(circle, var(--or) 0 10px, transparent 11px) center / 100% 100% no-repeat, repeating-linear-gradient(45deg, #4a1a6a 0 8px, #2b0d3f 8px 16px); box-shadow: 0 0 30px rgba(184, 166, 255, .6); }
+.vy-ff { transform: rotateY(180deg); }
+.vy-ff .vy-face { border-width: 3px; border-radius: 12px; box-shadow: 0 0 40px rgba(232, 196, 106, .7); }
+.vy-reveal.turn .vy-flip { transform: rotateY(180deg); }
+.vy-say { min-height: 44px; max-width: 290px; text-align: center; font-style: italic; font-size: 18px; color: #fff; text-shadow: 0 1px 4px #000; }
